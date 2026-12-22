@@ -598,6 +598,9 @@
                 </button>
               </div>
               <p id="qrModeDesc" class="text-xs text-slate-500 mt-2.5">Scan with any employee smartphone camera to open the DKB Anchor self-enrollment & live guard agent page.</p>
+              <div id="qrTokenCloudStatus" class="mt-2.5 text-[11px] font-semibold px-3 py-1.5 rounded-lg border bg-amber-50 text-amber-800 border-amber-200">
+                Checking cloud token status...
+              </div>
               <div class="flex flex-wrap justify-center sm:justify-start gap-2 mt-3">
                 <button type="button" onclick="copyEnrollUrl()" class="text-[11px] font-bold bg-white hover:bg-slate-100 text-navy-950 border border-slate-300 px-3 py-1.5 rounded-lg transition">
                   📋 Copy Link
@@ -858,6 +861,8 @@
             <span id="mobileEnrollPreconfig" class="font-bold text-navy-950">East Legon HQ</span>
           </div>
 
+          <div id="mobEnrollErrorBox" class="hidden text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3 space-y-1"></div>
+
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Employee Full Name</label>
             <input id="mobEnrollName" type="text" required placeholder="e.g., Kojo Mensah" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-navy-900/20" />
@@ -915,7 +920,7 @@
 
         <div class="bg-navy-950 px-6 py-5 text-white border-b border-navy-800 flex items-center justify-between">
           <div>
-            <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-400 flex items-center gap-1.5">
+            <span id="agentSyncStatus" class="text-[10px] font-bold uppercase tracking-widest text-emerald-400 flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Managed by DKB Anchor MDM
             </span>
             <h3 id="agentHeaderName" class="text-base font-extrabold mt-0.5">Employee</h3>
@@ -1430,19 +1435,39 @@
       document.getElementById('enrollTokenDisplay').textContent = token;
       renderEnrollQrCode();
 
+      const statusEl = document.getElementById('qrTokenCloudStatus');
+      if (!state.useFirestore) {
+        if (statusEl) {
+          statusEl.className = 'mt-2.5 text-[11px] font-semibold px-3 py-1.5 rounded-lg border bg-amber-50 text-amber-800 border-amber-200';
+          statusEl.textContent = '⚠ Local Demo Mode: Sign in to Firestore Live before scanning from another phone.';
+        }
+        return;
+      }
+
+      if (statusEl) {
+        statusEl.className = 'mt-2.5 text-[11px] font-semibold px-3 py-1.5 rounded-lg border bg-slate-100 text-slate-600 border-slate-200';
+        statusEl.textContent = 'Syncing QR token to Cloud Firestore...';
+      }
+
       // Persist enrollment token in Firestore so scanning phones can validate it
-      if (state.useFirestore) {
-        try {
-          await setDoc(doc(db, 'mdm_enroll_tokens', token), {
-            token,
-            site: document.getElementById('qrSiteSelect')?.value || 'East Legon HQ',
-            policyId: document.getElementById('qrPolicySelect')?.value || 'pol-guard-kiosk',
-            active: true,
-            createdBy: getActorLabel(),
-            createdAt: serverTimestamp()
-          });
-        } catch (err) {
-          console.warn('Could not store enroll token in Firestore:', err.message);
+      try {
+        await setDoc(doc(db, 'mdm_enroll_tokens', token), {
+          token,
+          site: document.getElementById('qrSiteSelect')?.value || 'East Legon HQ',
+          policyId: document.getElementById('qrPolicySelect')?.value || 'pol-guard-kiosk',
+          active: true,
+          createdBy: getActorLabel(),
+          createdAt: serverTimestamp()
+        });
+        if (statusEl) {
+          statusEl.className = 'mt-2.5 text-[11px] font-semibold px-3 py-1.5 rounded-lg border bg-emerald-50 text-emerald-800 border-emerald-200';
+          statusEl.textContent = '✓ Token active in Cloud Firestore — ready for phones to scan.';
+        }
+      } catch (err) {
+        console.warn('Could not store enroll token in Firestore:', err.message);
+        if (statusEl) {
+          statusEl.className = 'mt-2.5 text-[11px] font-semibold px-3 py-1.5 rounded-lg border bg-rose-50 text-rose-700 border-rose-200';
+          statusEl.textContent = `✕ Cloud token sync failed (${err.code}). Publish updated firestore.rules & verify your Admin role.`;
         }
       }
     }
@@ -1483,6 +1508,7 @@
       document.getElementById('mobileEnrollPreconfig').textContent = `${site} • ${getPolicyName(policyId)}`;
       document.getElementById('mobEnrollSite').value = site;
       document.getElementById('mobEnrollModel').value = detectDeviceModel();
+      document.getElementById('mobEnrollErrorBox').classList.add('hidden');
       document.getElementById('mobileEnrollFormCard').classList.remove('hidden');
       document.getElementById('mobileAgentActiveCard').classList.add('hidden');
       document.getElementById('mobileEnrollOverlay').classList.remove('hidden');
@@ -1491,8 +1517,10 @@
     async function handleMobileSelfEnroll(e) {
       e.preventDefault();
       const btn = document.getElementById('mobEnrollSubmitBtn');
+      const errBox = document.getElementById('mobEnrollErrorBox');
+      errBox.classList.add('hidden');
       btn.disabled = true;
-      btn.textContent = 'Enrolling Handset...';
+      btn.textContent = 'Verifying Token & Enrolling...';
 
       const name = document.getElementById('mobEnrollName').value.trim();
       const role = document.getElementById('mobEnrollRole').value;
@@ -1536,9 +1564,22 @@
         enrollToken: token
       };
 
-      let savedToCloud = false;
+      const isExternalPhoneScan = window.location.search.includes('enroll=');
+
       try {
+        // 1. Verify the QR token exists and is active in Cloud Firestore
+        const tokenSnap = await getDoc(doc(db, 'mdm_enroll_tokens', token));
+        if (!tokenSnap.exists() || tokenSnap.data()?.active !== true) {
+          throw {
+            code: 'invalid-token',
+            message: `QR Token "${token}" was not found in Cloud Firestore. Make sure the Admin Dashboard is signed in to Firestore Live (not Local Demo Mode) and regenerate the QR code.`
+          };
+        }
+
+        // 2. Register handset in mdm_devices
         await setDoc(doc(db, 'mdm_devices', newId), newDev);
+
+        // 3. Append enrollment audit log
         await addDoc(collection(db, 'mdm_audit_logs'), {
           timestamp: getTimestamp(),
           actionType: 'Enrollment',
@@ -1548,54 +1589,47 @@
           enrollToken: token,
           createdAt: serverTimestamp()
         });
-        savedToCloud = true;
+
+        btn.disabled = false;
+        btn.textContent = '✓ Complete Device Enrollment';
+        showToast(`${name} (${newId}) synced to DKB Anchor Command Center!`, 'success');
+        startManagedAgentMode(newDev, true);
       } catch (err) {
-        console.warn('Cloud QR self-enroll fallback to local:', err.message);
-        state.devices.unshift(newDev);
-        saveLocalState();
-        await addLog('Enrollment', `${name} (${newId})`, `Device self-enrolled via QR Code (${token}) at ${site}.`, 'QR Self-Enroll');
-        renderAll();
+        console.error('Cloud QR self-enroll failed:', err);
+        btn.disabled = false;
+        btn.textContent = '✓ Complete Device Enrollment';
+
+        // If testing inside the same admin browser in Local Demo Mode, allow local demo enrollment
+        if (!isExternalPhoneScan && !state.useFirestore) {
+          state.devices.unshift(newDev);
+          saveLocalState();
+          await addLog('Enrollment', `${name} (${newId})`, `Device self-enrolled via QR Code (${token}) at ${site}.`, 'QR Self-Enroll');
+          renderAll();
+          showToast(`${name} (${newId}) enrolled in Local Demo Mode.`, 'info');
+          startManagedAgentMode(newDev, false);
+          return;
+        }
+
+        // Otherwise show exact diagnostic error so the user knows why it didn't sync
+        const friendly = err.code === 'permission-denied'
+          ? 'Firestore Permission Denied: Please publish the updated firestore.rules (with mdm_enroll_tokens & hasValidEnrollToken) in Firebase Console → Firestore Database → Rules.'
+          : (err.message || `Cloud sync error (${err.code || 'unknown'}).`);
+        errBox.innerHTML = `<p class="font-extrabold">✕ Could not sync to Command Center</p><p>${friendly}</p>`;
+        errBox.classList.remove('hidden');
       }
-
-      btn.disabled = false;
-      btn.textContent = '✓ Complete Device Enrollment';
-      showToast(`${name} (${newId}) enrolled via QR code!`, 'success');
-      startManagedAgentMode(newDev, savedToCloud);
     }
-
-    function triggerAgentAlarmSound() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.4);
-        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.8);
-        gain.gain.setValueAtTime(0.2, ctx.currentTime);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 1.2);
-      } catch (_) {}
-    }
-
-    function updateAgentUI(dev) {
-      document.getElementById('agentHeaderName').textContent = dev.employeeName;
-      document.getElementById('agentHeaderMeta').textContent = `${dev.id} • ${dev.site}`;
-      document.getElementById('agentStatusVal').textContent = dev.status;
-      document.getElementById('agentBatteryVal').textContent = `${dev.battery}%`;
-      document.getElementById('agentPolicyVal').textContent = getPolicyName(dev.policyId);
-      document.getElementById('agentKioskBadge').classList.toggle('hidden', !dev.kioskMode);
-      document.getElementById('agentLockScreen').classList.toggle('hidden', dev.status !== 'Locked');
-    }
-
     function startManagedAgentMode(device, listenCloud) {
       state.agentDeviceId = device.id;
       document.getElementById('mobileEnrollFormCard').classList.add('hidden');
       document.getElementById('mobileAgentActiveCard').classList.remove('hidden');
       document.getElementById('agentAlertBanner').classList.add('hidden');
+
+      const syncBadge = document.getElementById('agentSyncStatus');
+      if (syncBadge) {
+        syncBadge.innerHTML = listenCloud
+          ? `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Live Synced • DKB Anchor MDM`
+          : `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Local Demo Only (Not Cloud Synced)`;
+      }
       updateAgentUI(device);
 
       state.agentUnsubscribers.forEach(u => { try { u(); } catch (_) {} });
@@ -1603,46 +1637,99 @@
 
       if (listenCloud) {
         const unsubDev = onSnapshot(doc(db, 'mdm_devices', device.id), (snap) => {
-          if (snap.exists()) updateAgentUI({ id: snap.id, ...snap.data() });
-        });
-        const qCmds = query(collection(db, 'mdm_commands'), where('deviceId', '==', device.id), orderBy('createdAt', 'desc'), limit(5));
-        const unsubCmd = onSnapshot(qCmds, (snap) => {
-          if (!snap.empty) {
-            const latest = { id: snap.docs[0].id, ...snap.docs[0].data() };
-            if (latest.id !== state.lastHandledCommandId) {
-              state.lastHandledCommandId = latest.id;
-              if (latest.command === 'ALERT' && latest.payload?.message) {
-                document.getElementById('agentAlertText').textContent = latest.payload.message;
+          if (snap.exists()) {
+            const devData = { id: snap.id, ...snap.data() };
+            updateAgentUI(devData);
+            // Handle live commands pushed onto the device document (no composite index needed)
+            const cmd = devData.lastCommand;
+            if (cmd && cmd.id && cmd.id !== state.lastHandledCommandId) {
+              state.lastHandledCommandId = cmd.id;
+              if (cmd.command === 'ALERT' && cmd.payload?.message) {
+                document.getElementById('agentAlertText').textContent = cmd.payload.message;
                 document.getElementById('agentAlertBanner').classList.remove('hidden');
-              } else if (latest.command === 'ALARM') {
+              } else if (cmd.command === 'ALARM') {
                 triggerAgentAlarmSound();
                 showToast('🔊 Security Alarm triggered by Command Center!', 'warning');
               }
             }
           }
+        }, (err) => {
+          console.warn('Agent device listener error:', err);
         });
-        state.agentUnsubscribers = [unsubDev, unsubCmd];
+        state.agentUnsubscribers = [unsubDev];
       }
+    }
+
+    function updateAgentUI(device) {
+      if (!device) return;
+      document.getElementById('agentHeaderName').textContent = device.employeeName || 'Employee';
+      document.getElementById('agentHeaderMeta').textContent = `${device.id} • ${device.site || 'Accra'}`;
+      document.getElementById('agentKioskBadge').classList.toggle('hidden', !device.kioskMode);
+      document.getElementById('agentLockScreen').classList.toggle('hidden', device.status !== 'Locked');
+
+      const statusEl = document.getElementById('agentStatusVal');
+      statusEl.textContent = device.status || 'Online';
+      statusEl.className = `font-extrabold mt-0.5 ${
+        device.status === 'Locked' ? 'text-amber-600'
+          : device.status === 'Alert' ? 'text-rose-600'
+          : 'text-emerald-600'
+      }`;
+
+      document.getElementById('agentBatteryVal').textContent = `${device.battery ?? 88}%`;
+      document.getElementById('agentPolicyVal').textContent = getPolicyName(device.policyId);
+    }
+
+    function triggerAgentAlarmSound() {
+      try {
+        if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]);
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => {
+          osc.stop();
+          ctx.close();
+        }, 700);
+      } catch (_) {}
     }
 
     async function sendAgentHeartbeat() {
       const id = state.agentDeviceId;
       if (!id) return;
-      let batteryLevel = 85;
+
+      let battery = 88;
       try {
         if (navigator.getBattery) {
           const bat = await navigator.getBattery();
-          batteryLevel = Math.round(bat.level * 100);
+          battery = Math.round(bat.level * 100);
         }
       } catch (_) {}
 
-      const updates = { battery: batteryLevel, lastSeen: 'Just now', status: 'Online' };
+      const updates = {
+        battery,
+        lastSeen: 'Just now'
+      };
+
       try {
         await updateDoc(doc(db, 'mdm_devices', id), updates);
-        showToast('Live GPS & Battery heartbeat sent to Command Center!', 'success');
-      } catch (_) {
-        await persistDeviceUpdate(id, updates);
-        showToast('Heartbeat synced locally.', 'info');
+        document.getElementById('agentBatteryVal').textContent = `${battery}%`;
+        showToast('GPS & Battery heartbeat synced to Command Center!', 'success');
+      } catch (err) {
+        const localDev = state.devices.find(d => d.id === id);
+        if (localDev) {
+          Object.assign(localDev, updates);
+          saveLocalState();
+          updateAgentUI(localDev);
+          renderAll();
+        }
+        showToast('Heartbeat updated locally.', 'info');
       }
     }
 
@@ -2035,6 +2122,7 @@
     }
 
     async function enqueueCommand(device, command, payload = {}) {
+      const cmdId = 'cmd-' + Date.now();
       const cmdDoc = {
         deviceId: device.id,
         deviceName: device.employeeName,
@@ -2049,13 +2137,19 @@
             ...cmdDoc,
             createdAt: serverTimestamp()
           });
+          // Also mirror latest command onto device doc so QR-enrolled mobile agents receive it live
+          if (command !== 'WIPE') {
+            await updateDoc(doc(db, 'mdm_devices', device.id), {
+              lastCommand: { id: cmdId, command, payload, at: getTimestamp() }
+            });
+          }
           return;
         } catch (err) {
           console.warn('Command queue write failed:', err);
         }
       }
       state.commands.unshift({
-        id: 'cmd-' + Date.now(),
+        id: cmdId,
         ...cmdDoc,
         timestamp: getTimestamp()
       });
