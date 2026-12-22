@@ -280,7 +280,7 @@
                   <tr class="bg-navy-950/5 border-b border-slate-200 text-[11px] font-bold text-navy-900 uppercase tracking-wider">
                     <th class="py-3.5 px-5">Employee</th>
                     <th class="py-3.5 px-4">Device / ID</th>
-                    <th class="py-3.5 px-4">Site & Signal</th>
+                    <th class="py-3.5 px-4">Duty Post & Signal</th>
                     <th class="py-3.5 px-4">Status</th>
                     <th class="py-3.5 px-4">Battery</th>
                     <th class="py-3.5 px-4">Active Policy</th>
@@ -559,17 +559,11 @@
             </button>
           </div>
 
-          <!-- Pre-assigned Site & Policy for QR -->
+          <!-- Pre-assigned Duty Post & Policy for QR -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Default Site for QR</label>
-              <select id="qrSiteSelect" onchange="renderEnrollQrCode()" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy-900/20">
-                <option value="East Legon HQ">East Legon HQ</option>
-                <option value="BelRose Place">BelRose Place</option>
-                <option value="Airport Residential">Airport Residential</option>
-                <option value="Osu Post">Osu Post</option>
-                <option value="Cantonments">Cantonments</option>
-              </select>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Default Duty Post for QR</label>
+              <select id="qrSiteSelect" onchange="renderEnrollQrCode()" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy-900/20"></select>
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Default Policy for QR</label>
@@ -632,6 +626,10 @@
 
         <!-- TAB 2: MANUAL / QUICK ADD -->
         <form id="enrollTabManual" onsubmit="handleEnrollSubmit(event)" class="hidden space-y-4">
+          <div id="enrollDbEmployeeWrapper" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <label class="block text-[11px] font-bold text-navy-900 mb-1">Auto-Fill from Employees Database (Optional)</label>
+            <select id="enrollEmployeePicker" onchange="onSelectDbEmployee(this.value)" class="w-full text-xs bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy-900/20"></select>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Employee Name</label>
@@ -639,12 +637,7 @@
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Role</label>
-              <select id="enrollRole" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy-900/20">
-                <option value="Site Guard">Site Guard</option>
-                <option value="Security Supervisor">Security Supervisor</option>
-                <option value="Patrol Lead">Patrol Lead</option>
-                <option value="Operations Officer">Operations Officer</option>
-              </select>
+              <select id="enrollRole" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy-900/20"></select>
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -653,14 +646,8 @@
               <input id="enrollModel" type="text" required placeholder="Samsung Galaxy A15" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-navy-900/20" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Assigned Site</label>
-              <select id="enrollSite" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy-900/20">
-                <option value="BelRose Place">BelRose Place</option>
-                <option value="East Legon HQ">East Legon HQ</option>
-                <option value="Airport Residential">Airport Residential</option>
-                <option value="Cantonments">Cantonments</option>
-                <option value="Osu Post">Osu Post</option>
-              </select>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Duty Post</label>
+              <select id="enrollSite" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy-900/20"></select>
             </div>
           </div>
           <div>
@@ -871,22 +858,11 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Role</label>
-              <select id="mobEnrollRole" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-navy-900/20">
-                <option value="Site Guard">Site Guard</option>
-                <option value="Security Supervisor">Security Supervisor</option>
-                <option value="Patrol Lead">Patrol Lead</option>
-                <option value="Operations Officer">Operations Officer</option>
-              </select>
+              <select id="mobEnrollRole" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-navy-900/20"></select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Duty Site</label>
-              <select id="mobEnrollSite" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-navy-900/20">
-                <option value="East Legon HQ">East Legon HQ</option>
-                <option value="BelRose Place">BelRose Place</option>
-                <option value="Airport Residential">Airport Residential</option>
-                <option value="Osu Post">Osu Post</option>
-                <option value="Cantonments">Cantonments</option>
-              </select>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Duty Post</label>
+              <select id="mobEnrollSite" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-navy-900/20"></select>
             </div>
           </div>
 
@@ -1027,14 +1003,19 @@
       'Cantonments': { x: 48, y: 49, lat: 5.5780, lng: -0.1750 }
     };
 
-    const RESTRICTION_META = [
-      { key: 'disableCamera', label: 'Disable Camera', desc: 'Restrict camera hardware on sensitive client posts.' },
-      { key: 'blockPlayStore', label: 'Block Play Store', desc: 'Prevent employees from installing unauthorized Play Store apps.' },
-      { key: 'disableFactoryReset', label: 'Disable Factory Reset', desc: 'Enable Factory Reset Protection (FRP) against tampering.' },
-      { key: 'disableUsbDebug', label: 'Disable USB Debugging', desc: 'Block ADB/USB data transfer and developer options.' },
-      { key: 'blockHotspot', label: 'Block Personal Hotspot', desc: 'Prevent sharing of corporate mobile data via tethering.' },
-      { key: 'disableScreenCapture', label: 'Disable Screen Capture', desc: 'Block screenshots and screen recording of guard schedules.' },
-      { key: 'blockUninstallApps', label: 'Block App Uninstallation', desc: 'Prevent removal of DKB Anchor patrol & MDM agent apps.' }
+    const DEFAULT_ROLES = [
+      'Site Guard',
+      'Security Supervisor',
+      'Patrol Lead',
+      'Operations Officer'
+    ];
+
+    const DEFAULT_DUTY_POSTS = [
+      'East Legon HQ',
+      'BelRose Place',
+      'Airport Residential',
+      'Osu Post',
+      'Cantonments'
     ];
 
     const DEFAULT_POLICIES = [
@@ -1267,492 +1248,71 @@
       }
     ];
 
+    const RESTRICTION_META = [
+      { key: 'disableCamera', label: 'Disable Camera', desc: 'Block camera hardware across all apps.' },
+      { key: 'blockPlayStore', label: 'Block Play Store Installs', desc: 'Prevent employees from installing unauthorized apps.' },
+      { key: 'disableFactoryReset', label: 'Disable Factory Reset', desc: 'Block local device wipe from Settings.' },
+      { key: 'disableUsbDebug', label: 'Disable USB Debugging', desc: 'Prevent ADB & developer mode tampering.' },
+      { key: 'blockHotspot', label: 'Block Personal Hotspot', desc: 'Prevent sharing company mobile data.' },
+      { key: 'disableScreenCapture', label: 'Disable Screen Capture', desc: 'Block screenshots and screen recording.' },
+      { key: 'blockUninstallApps', label: 'Block App Uninstallation', desc: 'Prevent removal of DKB Anchor guard apps.' }
+    ];
+
+    // =====================================================================
+    // APPLICATION STATE
+    // =====================================================================
     let state = {
+      currentView: 'overview',
+      isFirestoreLive: false,
+      currentUser: null,
+      authMode: 'signin',
       devices: [],
       policies: [],
-      logs: [],
       commands: [],
-      activeView: 'overview',
+      logs: [],
+      dbEmployees: [],
+      dbRoles: [],
+      dbDutyPosts: [],
       searchQuery: '',
       statusFilter: 'All',
-      selectedDeviceId: null,
       selectedPolicyId: 'pol-guard-kiosk',
-      selectedMapDeviceId: 'DKB-004',
-      logFilter: 'All',
+      selectedDeviceId: null,
+      selectedMapDeviceId: null,
       logSearch: '',
-      breachSimulated: false,
-      alarmDeviceId: null,
-      pendingWipeId: null,
-      pendingDeleteId: null,
-      // QR & Mobile Agent State
-      qrMode: 'web',
+      logFilter: 'All',
       activeEnrollToken: 'DKB-849-201',
-      mobileEnrollParams: null,
-      agentDeviceId: null,
-      agentUnsubscribers: [],
-      lastHandledCommandId: null,
-      // Firebase & Auth State
-      authMode: 'signin',
-      user: null,
-      useFirestore: false,
-      firestoreErrorNotified: false,
-      unsubscribers: []
+      qrMode: 'web',
+      qrTokenSynced: false,
+      pendingWipeDeviceId: null,
+      pendingDeleteDeviceId: null,
+      simBreachActive: false,
+      activeAgentDeviceId: null,
+      activeAgentToken: null,
+      lastAgentAlertId: null,
+      lastAgentAlarmId: null
     };
 
-    // =====================================================================
-    // DEVICE ENROLLMENT MODAL (TABBED + REAL SCANNABLE QR CODE)
-    // =====================================================================
-    function getDefaultBaseUrl() {
-      if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-        return window.location.origin + window.location.pathname;
-      }
-      return 'https://dkb-anchor-management-system.web.app/mdm_dashboard.html';
-    }
-
-    function buildEnrollmentUrl() {
-      const baseInput = document.getElementById('qrBaseUrlInput');
-      const base = (baseInput && baseInput.value.trim()) ? baseInput.value.trim() : getDefaultBaseUrl();
-      const site = document.getElementById('qrSiteSelect')?.value || 'East Legon HQ';
-      const policyId = document.getElementById('qrPolicySelect')?.value || (state.policies[0]?.id || 'pol-guard-kiosk');
-      const params = new URLSearchParams({
-        enroll: state.activeEnrollToken,
-        site,
-        policy: policyId
-      });
-      return `${base}?${params.toString()}`;
-    }
-
-    function buildAmapiQrPayload() {
-      const site = document.getElementById('qrSiteSelect')?.value || 'East Legon HQ';
-      const policyId = document.getElementById('qrPolicySelect')?.value || 'pol-guard-kiosk';
-      return JSON.stringify({
-        "android.app.extra.PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME": "com.google.android.apps.work.clouddpc/.receivers.CloudDeviceAdminReceiver",
-        "android.app.extra.PROVISIONING_DEVICE_ADMIN_SIGNATURE_CHECKSUM": "I5YvS0O5hXY46mb01BlRjq4oJJGs2kuUcHvVkAPEXlg",
-        "android.app.extra.PROVISIONING_DEVICE_ADMIN_PACKAGE_DOWNLOAD_LOCATION": "https://play.google.com/managed/downloadManagingApp?identifier=setup",
-        "android.app.extra.PROVISIONING_ADMIN_EXTRAS_BUNDLE": {
-          "com.google.android.apps.work.clouddpc.EXTRA_ENROLLMENT_TOKEN": state.activeEnrollToken,
-          "dkb_site": site,
-          "dkb_policy": policyId
-        }
-      });
-    }
-
-    function renderEnrollQrCode() {
-      const container = document.getElementById('qrCodeCanvas');
-      if (!container) return;
-      container.innerHTML = '';
-
-      const payload = state.qrMode === 'web' ? buildEnrollmentUrl() : buildAmapiQrPayload();
-      if (typeof QRCode !== 'undefined') {
-        new QRCode(container, {
-          text: payload,
-          width: 160,
-          height: 160,
-          colorDark: '#0b1a4a',
-          colorLight: '#ffffff',
-          correctLevel: QRCode.CorrectLevel.M
-        });
-      } else {
-        container.innerHTML = `<p class="text-[11px] text-rose-600 text-center p-2">QR library loading...</p>`;
-      }
-    }
-
-    function setQrMode(mode) {
-      state.qrMode = mode;
-      const webBtn = document.getElementById('qrModeWebBtn');
-      const amapiBtn = document.getElementById('qrModeAmapiBtn');
-      const desc = document.getElementById('qrModeDesc');
-      const baseWrap = document.getElementById('qrBaseUrlWrapper');
-      const steps = document.getElementById('qrStepsList');
-
-      if (mode === 'web') {
-        webBtn.className = 'flex-1 py-2 text-xs font-extrabold rounded-lg bg-navy-950 text-gold-400 shadow-sm transition';
-        amapiBtn.className = 'flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-navy-950 transition';
-        desc.textContent = 'Scan with any employee smartphone camera to open the DKB Anchor self-enrollment & live guard agent page.';
-        baseWrap.classList.remove('hidden');
-        steps.innerHTML = `
-          <li>Open the camera app on the employee's smartphone and point it at the QR code above.</li>
-          <li>Tap the <strong>DKB Anchor Enrollment</strong> link that appears on screen.</li>
-          <li>Confirm employee name, role, and device details, then tap <strong>Complete Enrollment</strong>.</li>
-          <li>The handset appears in your fleet immediately and receives live Lock, Alert, and Alarm commands.</li>
-        `;
-      } else {
-        amapiBtn.className = 'flex-1 py-2 text-xs font-extrabold rounded-lg bg-navy-950 text-gold-400 shadow-sm transition';
-        webBtn.className = 'flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-navy-950 transition';
-        desc.textContent = 'Encodes standard Android Enterprise Zero-Touch JSON payload for factory-reset Android 6-tap provisioning.';
-        baseWrap.classList.add('hidden');
-        steps.innerHTML = `
-          <li>Power on a factory-reset Android handset at the <strong>Welcome</strong> screen.</li>
-          <li>Tap the same spot on the screen <strong>6 times</strong> to launch the built-in QR scanner.</li>
-          <li>Connect to Wi-Fi and scan this QR code to bind the device to DKB Anchor Enterprise.</li>
-          <li>Android Device Policy will automatically download and apply the selected policy.</li>
-        `;
-      }
-      renderEnrollQrCode();
-    }
-
-    function openEnrollModal() {
-      const polOptions = state.policies.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
-      document.getElementById('enrollPolicy').innerHTML = polOptions;
-      document.getElementById('qrPolicySelect').innerHTML = polOptions;
-      const baseInput = document.getElementById('qrBaseUrlInput');
-      if (baseInput && !baseInput.value) {
-        baseInput.value = getDefaultBaseUrl();
-      }
-      regenerateToken();
-      setQrMode(state.qrMode);
-      switchEnrollTab('qr');
-      document.getElementById('enrollModal').classList.remove('hidden');
-      document.getElementById('enrollModal').classList.add('flex');
-    }
-
-    function closeEnrollModal() {
-      document.getElementById('enrollModal').classList.add('hidden');
-      document.getElementById('enrollModal').classList.remove('flex');
-    }
-
-    function switchEnrollTab(tab) {
-      const isQr = tab === 'qr';
-      document.getElementById('enrollTabQr').classList.toggle('hidden', !isQr);
-      document.getElementById('enrollTabManual').classList.toggle('hidden', isQr);
-
-      const qrBtn = document.getElementById('tabBtnQr');
-      const manBtn = document.getElementById('tabBtnManual');
-      if (isQr) {
-        qrBtn.className = 'px-4 py-2.5 text-xs font-extrabold rounded-t-xl border-b-2 border-gold-500 text-navy-950 bg-white';
-        manBtn.className = 'px-4 py-2.5 text-xs font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-navy-950';
-      } else {
-        manBtn.className = 'px-4 py-2.5 text-xs font-extrabold rounded-t-xl border-b-2 border-gold-500 text-navy-950 bg-white';
-        qrBtn.className = 'px-4 py-2.5 text-xs font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-navy-950';
-      }
-    }
-
-    async function regenerateToken() {
-      const p1 = Math.floor(100 + Math.random() * 900);
-      const p2 = Math.floor(100 + Math.random() * 900);
-      const token = `DKB-${p1}-${p2}`;
-      state.activeEnrollToken = token;
-      document.getElementById('enrollTokenDisplay').textContent = token;
-      renderEnrollQrCode();
-
-      const statusEl = document.getElementById('qrTokenCloudStatus');
-      if (!state.useFirestore) {
-        if (statusEl) {
-          statusEl.className = 'mt-2.5 text-[11px] font-semibold px-3 py-1.5 rounded-lg border bg-amber-50 text-amber-800 border-amber-200';
-          statusEl.textContent = '⚠ Local Demo Mode: Sign in to Firestore Live before scanning from another phone.';
-        }
-        return;
-      }
-
-      if (statusEl) {
-        statusEl.className = 'mt-2.5 text-[11px] font-semibold px-3 py-1.5 rounded-lg border bg-slate-100 text-slate-600 border-slate-200';
-        statusEl.textContent = 'Syncing QR token to Cloud Firestore...';
-      }
-
-      // Persist enrollment token in Firestore so scanning phones can validate it
-      try {
-        await setDoc(doc(db, 'mdm_enroll_tokens', token), {
-          token,
-          site: document.getElementById('qrSiteSelect')?.value || 'East Legon HQ',
-          policyId: document.getElementById('qrPolicySelect')?.value || 'pol-guard-kiosk',
-          active: true,
-          createdBy: getActorLabel(),
-          createdAt: serverTimestamp()
-        });
-        if (statusEl) {
-          statusEl.className = 'mt-2.5 text-[11px] font-semibold px-3 py-1.5 rounded-lg border bg-emerald-50 text-emerald-800 border-emerald-200';
-          statusEl.textContent = '✓ Token active in Cloud Firestore — ready for phones to scan.';
-        }
-      } catch (err) {
-        console.warn('Could not store enroll token in Firestore:', err.message);
-        if (statusEl) {
-          statusEl.className = 'mt-2.5 text-[11px] font-semibold px-3 py-1.5 rounded-lg border bg-rose-50 text-rose-700 border-rose-200';
-          statusEl.textContent = `✕ Cloud token sync failed (${err.code}). Publish updated firestore.rules & verify your Admin role.`;
-        }
-      }
-    }
-
-    function copyEnrollToken() {
-      copyTextFallback(document.getElementById('enrollTokenDisplay').textContent, 'Enrollment token copied!');
-    }
-
-    function copyEnrollUrl() {
-      copyTextFallback(buildEnrollmentUrl(), 'Scannable enrollment link copied!');
-    }
+    let unsubscribers = [];
+    let agentUnsubscriber = null;
+    let activeAlarmTimers = {};
 
     // =====================================================================
-    // MOBILE QR SELF-ENROLLMENT & LIVE GUARD AGENT
+    // UTILITIES & LOCAL STORAGE PERSISTENCE
     // =====================================================================
-    function detectDeviceModel() {
-      const ua = navigator.userAgent || '';
-      if (/Android/i.test(ua)) {
-        const match = ua.match(/Android\s[\d.]+;\s([^;)]+)/i);
-        return match ? match[1].trim() : 'Android Smartphone';
-      }
-      if (/iPhone/i.test(ua)) return 'Apple iPhone';
-      if (/iPad/i.test(ua)) return 'Apple iPad';
-      return 'Mobile Handset (Web Agent)';
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
-    function openMobileEnrollPreview() {
-      closeEnrollModal();
-      const site = document.getElementById('qrSiteSelect')?.value || 'East Legon HQ';
-      const policyId = document.getElementById('qrPolicySelect')?.value || (state.policies[0]?.id || 'pol-guard-kiosk');
-      launchMobileEnrollScreen(state.activeEnrollToken, site, policyId);
-    }
-
-    function launchMobileEnrollScreen(token, site, policyId) {
-      state.mobileEnrollParams = { token, site, policyId };
-      hideAuthGate();
-      document.getElementById('mobileEnrollTokenBadge').textContent = token;
-      document.getElementById('mobileEnrollPreconfig').textContent = `${site} • ${getPolicyName(policyId)}`;
-      document.getElementById('mobEnrollSite').value = site;
-      document.getElementById('mobEnrollModel').value = detectDeviceModel();
-      document.getElementById('mobEnrollErrorBox').classList.add('hidden');
-      document.getElementById('mobileEnrollFormCard').classList.remove('hidden');
-      document.getElementById('mobileAgentActiveCard').classList.add('hidden');
-      document.getElementById('mobileEnrollOverlay').classList.remove('hidden');
-    }
-
-    async function handleMobileSelfEnroll(e) {
-      e.preventDefault();
-      const btn = document.getElementById('mobEnrollSubmitBtn');
-      const errBox = document.getElementById('mobEnrollErrorBox');
-      errBox.classList.add('hidden');
-      btn.disabled = true;
-      btn.textContent = 'Verifying Token & Enrolling...';
-
-      const name = document.getElementById('mobEnrollName').value.trim();
-      const role = document.getElementById('mobEnrollRole').value;
-      const site = document.getElementById('mobEnrollSite').value;
-      const model = document.getElementById('mobEnrollModel').value.trim();
-      const token = state.mobileEnrollParams?.token || state.activeEnrollToken;
-      const policyId = state.mobileEnrollParams?.policyId || 'pol-guard-kiosk';
-      const pol = state.policies.find(p => p.id === policyId);
-      const anchor = SITE_MAP_ANCHORS[site] || SITE_MAP_ANCHORS['East Legon HQ'];
-
-      // Read live battery if browser supports Battery API
-      let batteryLevel = 88;
-      try {
-        if (navigator.getBattery) {
-          const bat = await navigator.getBattery();
-          batteryLevel = Math.round(bat.level * 100);
-        }
-      } catch (_) {}
-
-      const randSuffix = String(Math.floor(100 + Math.random() * 899));
-      const newId = `DKB-${randSuffix}`;
-
-      const newDev = {
-        id: newId,
-        employeeName: name,
-        role,
-        model,
-        os: /Android/i.test(navigator.userAgent) ? 'Android' : (/iPhone|iPad/i.test(navigator.userAgent) ? 'iOS' : 'Mobile OS'),
-        imei: '3584920110' + Math.floor(10000 + Math.random() * 89999),
-        site,
-        status: 'Online',
-        alertReason: '',
-        battery: batteryLevel,
-        signal: '4G LTE (Live)',
-        policyId,
-        kioskMode: pol ? !!pol.kioskDefault : true,
-        lastSeen: 'Just now',
-        coords: { lat: anchor.lat, lng: anchor.lng },
-        mapPos: { x: anchor.x, y: anchor.y },
-        inZone: true,
-        enrollToken: token
-      };
-
-      const isExternalPhoneScan = window.location.search.includes('enroll=');
-
-      try {
-        // 1. Verify the QR token exists and is active in Cloud Firestore
-        const tokenSnap = await getDoc(doc(db, 'mdm_enroll_tokens', token));
-        if (!tokenSnap.exists() || tokenSnap.data()?.active !== true) {
-          throw {
-            code: 'invalid-token',
-            message: `QR Token "${token}" was not found in Cloud Firestore. Make sure the Admin Dashboard is signed in to Firestore Live (not Local Demo Mode) and regenerate the QR code.`
-          };
-        }
-
-        // 2. Register handset in mdm_devices
-        await setDoc(doc(db, 'mdm_devices', newId), newDev);
-
-        // 3. Append enrollment audit log
-        await addDoc(collection(db, 'mdm_audit_logs'), {
-          timestamp: getTimestamp(),
-          actionType: 'Enrollment',
-          target: `${name} (${newId})`,
-          details: `Device self-enrolled via QR Code (${token}) at ${site}.`,
-          actor: 'QR Self-Enroll',
-          enrollToken: token,
-          createdAt: serverTimestamp()
-        });
-
-        btn.disabled = false;
-        btn.textContent = '✓ Complete Device Enrollment';
-        showToast(`${name} (${newId}) synced to DKB Anchor Command Center!`, 'success');
-        startManagedAgentMode(newDev, true);
-      } catch (err) {
-        console.error('Cloud QR self-enroll failed:', err);
-        btn.disabled = false;
-        btn.textContent = '✓ Complete Device Enrollment';
-
-        // If testing inside the same admin browser in Local Demo Mode, allow local demo enrollment
-        if (!isExternalPhoneScan && !state.useFirestore) {
-          state.devices.unshift(newDev);
-          saveLocalState();
-          await addLog('Enrollment', `${name} (${newId})`, `Device self-enrolled via QR Code (${token}) at ${site}.`, 'QR Self-Enroll');
-          renderAll();
-          showToast(`${name} (${newId}) enrolled in Local Demo Mode.`, 'info');
-          startManagedAgentMode(newDev, false);
-          return;
-        }
-
-        // Otherwise show exact diagnostic error so the user knows why it didn't sync
-        const friendly = err.code === 'permission-denied'
-          ? 'Firestore Permission Denied: Please publish the updated firestore.rules (with mdm_enroll_tokens & hasValidEnrollToken) in Firebase Console → Firestore Database → Rules.'
-          : (err.message || `Cloud sync error (${err.code || 'unknown'}).`);
-        errBox.innerHTML = `<p class="font-extrabold">✕ Could not sync to Command Center</p><p>${friendly}</p>`;
-        errBox.classList.remove('hidden');
-      }
-    }
-    function startManagedAgentMode(device, listenCloud) {
-      state.agentDeviceId = device.id;
-      document.getElementById('mobileEnrollFormCard').classList.add('hidden');
-      document.getElementById('mobileAgentActiveCard').classList.remove('hidden');
-      document.getElementById('agentAlertBanner').classList.add('hidden');
-
-      const syncBadge = document.getElementById('agentSyncStatus');
-      if (syncBadge) {
-        syncBadge.innerHTML = listenCloud
-          ? `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Live Synced • DKB Anchor MDM`
-          : `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Local Demo Only (Not Cloud Synced)`;
-      }
-      updateAgentUI(device);
-
-      state.agentUnsubscribers.forEach(u => { try { u(); } catch (_) {} });
-      state.agentUnsubscribers = [];
-
-      if (listenCloud) {
-        const unsubDev = onSnapshot(doc(db, 'mdm_devices', device.id), (snap) => {
-          if (snap.exists()) {
-            const devData = { id: snap.id, ...snap.data() };
-            updateAgentUI(devData);
-            // Handle live commands pushed onto the device document (no composite index needed)
-            const cmd = devData.lastCommand;
-            if (cmd && cmd.id && cmd.id !== state.lastHandledCommandId) {
-              state.lastHandledCommandId = cmd.id;
-              if (cmd.command === 'ALERT' && cmd.payload?.message) {
-                document.getElementById('agentAlertText').textContent = cmd.payload.message;
-                document.getElementById('agentAlertBanner').classList.remove('hidden');
-              } else if (cmd.command === 'ALARM') {
-                triggerAgentAlarmSound();
-                showToast('🔊 Security Alarm triggered by Command Center!', 'warning');
-              }
-            }
-          }
-        }, (err) => {
-          console.warn('Agent device listener error:', err);
-        });
-        state.agentUnsubscribers = [unsubDev];
-      }
-    }
-
-    function updateAgentUI(device) {
-      if (!device) return;
-      document.getElementById('agentHeaderName').textContent = device.employeeName || 'Employee';
-      document.getElementById('agentHeaderMeta').textContent = `${device.id} • ${device.site || 'Accra'}`;
-      document.getElementById('agentKioskBadge').classList.toggle('hidden', !device.kioskMode);
-      document.getElementById('agentLockScreen').classList.toggle('hidden', device.status !== 'Locked');
-
-      const statusEl = document.getElementById('agentStatusVal');
-      statusEl.textContent = device.status || 'Online';
-      statusEl.className = `font-extrabold mt-0.5 ${
-        device.status === 'Locked' ? 'text-amber-600'
-          : device.status === 'Alert' ? 'text-rose-600'
-          : 'text-emerald-600'
-      }`;
-
-      document.getElementById('agentBatteryVal').textContent = `${device.battery ?? 88}%`;
-      document.getElementById('agentPolicyVal').textContent = getPolicyName(device.policyId);
-    }
-
-    function triggerAgentAlarmSound() {
-      try {
-        if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]);
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        gain.gain.setValueAtTime(0.15, ctx.currentTime);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        setTimeout(() => {
-          osc.stop();
-          ctx.close();
-        }, 700);
-      } catch (_) {}
-    }
-
-    async function sendAgentHeartbeat() {
-      const id = state.agentDeviceId;
-      if (!id) return;
-
-      let battery = 88;
-      try {
-        if (navigator.getBattery) {
-          const bat = await navigator.getBattery();
-          battery = Math.round(bat.level * 100);
-        }
-      } catch (_) {}
-
-      const updates = {
-        battery,
-        lastSeen: 'Just now'
-      };
-
-      try {
-        await updateDoc(doc(db, 'mdm_devices', id), updates);
-        document.getElementById('agentBatteryVal').textContent = `${battery}%`;
-        showToast('GPS & Battery heartbeat synced to Command Center!', 'success');
-      } catch (err) {
-        const localDev = state.devices.find(d => d.id === id);
-        if (localDev) {
-          Object.assign(localDev, updates);
-          saveLocalState();
-          updateAgentUI(localDev);
-          renderAll();
-        }
-        showToast('Heartbeat updated locally.', 'info');
-      }
-    }
-
-    function exitMobileAgentMode() {
-      state.agentUnsubscribers.forEach(u => { try { u(); } catch (_) {} });
-      state.agentUnsubscribers = [];
-      state.agentDeviceId = null;
-      document.getElementById('mobileEnrollOverlay').classList.add('hidden');
-      // Remove ?enroll= query string cleanly if present
-      if (window.location.search.includes('enroll=')) {
-        const cleanUrl = window.location.origin + window.location.pathname;
-        window.history.replaceState({}, document.title, cleanUrl);
-      }
-    }
-
-    function checkUrlForQrEnrollment() {
-      const params = new URLSearchParams(window.location.search);
-      const enrollToken = params.get('enroll');
-      if (enrollToken) {
-        const site = params.get('site') || 'East Legon HQ';
-        const policyId = params.get('policy') || 'pol-guard-kiosk';
-        launchMobileEnrollScreen(enrollToken, site, policyId);
-      }
+    function formatNowTimestamp() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
     }
 
     function loadLocalState() {
@@ -1764,19 +1324,26 @@
           state.policies = Array.isArray(parsed.policies) && parsed.policies.length ? parsed.policies : JSON.parse(JSON.stringify(DEFAULT_POLICIES));
           state.logs = Array.isArray(parsed.logs) ? parsed.logs : JSON.parse(JSON.stringify(DEFAULT_LOGS));
           state.commands = Array.isArray(parsed.commands) ? parsed.commands : [];
-          return;
+        } else {
+          state.devices = JSON.parse(JSON.stringify(DEFAULT_DEVICES));
+          state.policies = JSON.parse(JSON.stringify(DEFAULT_POLICIES));
+          state.logs = JSON.parse(JSON.stringify(DEFAULT_LOGS));
+          state.commands = [];
         }
-      } catch (err) {
-        console.error('Storage parse error:', err);
+      } catch (e) {
+        console.warn('Failed to parse local state, using defaults:', e);
+        state.devices = JSON.parse(JSON.stringify(DEFAULT_DEVICES));
+        state.policies = JSON.parse(JSON.stringify(DEFAULT_POLICIES));
+        state.logs = JSON.parse(JSON.stringify(DEFAULT_LOGS));
+        state.commands = [];
       }
-      state.devices = JSON.parse(JSON.stringify(DEFAULT_DEVICES));
-      state.policies = JSON.parse(JSON.stringify(DEFAULT_POLICIES));
-      state.logs = JSON.parse(JSON.stringify(DEFAULT_LOGS));
-      state.commands = [];
-      saveLocalState();
+      if (!state.policies.some(p => p.id === state.selectedPolicyId) && state.policies.length) {
+        state.selectedPolicyId = state.policies[0].id;
+      }
     }
 
     function saveLocalState() {
+      if (state.isFirestoreLive) return;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           devices: state.devices,
@@ -1784,1057 +1351,1121 @@
           logs: state.logs,
           commands: state.commands
         }));
+      } catch (e) {
+        console.warn('Could not save local state:', e);
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const styles = {
+        success: 'bg-emerald-950 text-emerald-100 border-emerald-500/50',
+        error: 'bg-rose-950 text-rose-100 border-rose-500/50',
+        warning: 'bg-amber-950 text-amber-100 border-amber-500/50',
+        info: 'bg-navy-950 text-white border-gold-500/50'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-xl border text-xs font-semibold flex items-center justify-between gap-3 transition-all duration-300 ${styles[type] || styles.info}`;
+      el.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(successMsg || 'Copied to clipboard!', 'success');
       } catch (err) {
-        console.error('Storage save error:', err);
-      }
-    }
-
-    function detachFirestoreListeners() {
-      state.unsubscribers.forEach(unsub => {
-        try { unsub(); } catch (_) {}
-      });
-      state.unsubscribers = [];
-    }
-
-    function updateConnectionUI() {
-      const pill = document.getElementById('liveStatusPill');
-      const dot = document.getElementById('liveStatusDot');
-      const text = document.getElementById('liveStatusText');
-      const sideEmail = document.getElementById('sidebarUserEmail');
-      const sideDot = document.getElementById('sidebarConnDot');
-      const sideText = document.getElementById('sidebarConnText');
-      const sideSub = document.getElementById('sidebarConnSub');
-      const authBtn = document.getElementById('sidebarAuthActionBtn');
-      const avatar = document.getElementById('sidebarAvatar');
-
-      if (state.useFirestore && state.user) {
-        pill.className = 'flex items-center gap-2 text-xs font-semibold text-emerald-800 bg-emerald-50 px-3.5 py-2 rounded-xl border border-emerald-200';
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
-        text.textContent = 'Firestore Live (dkb-anchor-management-system)';
-        sideEmail.textContent = state.user.email;
-        avatar.textContent = state.user.email.substring(0, 2).toUpperCase();
-        sideDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block';
-        sideSub.className = 'text-[10px] text-emerald-400 flex items-center gap-1 font-medium';
-        sideText.textContent = 'Firestore Live';
-        authBtn.textContent = 'Sign Out';
-      } else {
-        pill.className = 'flex items-center gap-2 text-xs font-semibold text-amber-800 bg-amber-50 px-3.5 py-2 rounded-xl border border-amber-200';
-        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
-        text.textContent = 'Local Demo Mode';
-        sideEmail.textContent = state.user ? state.user.email : 'Local Demo Mode';
-        avatar.textContent = 'DKB';
-        sideDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 inline-block';
-        sideSub.className = 'text-[10px] text-amber-400 flex items-center gap-1 font-medium';
-        sideText.textContent = 'Local Storage';
-        authBtn.textContent = state.user ? 'Sign Out' : 'Sign In';
-      }
-
-      const emptyBanner = document.getElementById('emptyFirestoreBanner');
-      if (emptyBanner) {
-        emptyBanner.classList.toggle('hidden', !(state.useFirestore && state.devices.length === 0));
-      }
-    }
-
-    function fallbackToLocalMode(reason) {
-      detachFirestoreListeners();
-      state.useFirestore = false;
-      loadLocalState();
-      updateConnectionUI();
-      renderAll();
-      if (!state.firestoreErrorNotified) {
-        state.firestoreErrorNotified = true;
-        showToast(reason || 'Firestore access denied. Switched to Local Demo Mode.', 'warning');
+        showToast('Copy failed. Please copy manually.', 'error');
       }
     }
 
     // =====================================================================
-    // CLOUD FIRESTORE REAL-TIME LISTENERS
+    // ROLES & DUTY POSTS (SYNCED WITH FIRESTORE DATABASE)
     // =====================================================================
-    function startFirestoreListeners() {
-      detachFirestoreListeners();
-      state.useFirestore = true;
-      state.firestoreErrorNotified = false;
-      updateConnectionUI();
+    function getRolesList() {
+      const set = new Set();
+      state.dbRoles.forEach(r => { if (r && String(r).trim()) set.add(String(r).trim()); });
+      if (set.size === 0) DEFAULT_ROLES.forEach(r => set.add(r));
+      return Array.from(set).sort((a, b) => a.localeCompare(b));
+    }
 
-      // 1. mdm_devices
-      const unsubDevices = onSnapshot(collection(db, 'mdm_devices'), (snap) => {
-        state.devices = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        if (state.devices.length > 0 && !state.devices.find(d => d.id === state.selectedMapDeviceId)) {
-          state.selectedMapDeviceId = state.devices[0].id;
-        }
-        updateConnectionUI();
-        renderAll();
-        if (state.selectedDeviceId) renderDrawer();
-      }, (err) => {
-        console.warn('Firestore mdm_devices error:', err);
-        fallbackToLocalMode(`Firestore (${err.code}): Check security rules. Running in Local Demo Mode.`);
-      });
+    function getDutyPostsList() {
+      const set = new Set();
+      state.dbDutyPosts.forEach(s => { if (s && String(s).trim()) set.add(String(s).trim()); });
+      if (set.size === 0) DEFAULT_DUTY_POSTS.forEach(s => set.add(s));
+      return Array.from(set).sort((a, b) => a.localeCompare(b));
+    }
 
-      // 2. mdm_policies
-      const unsubPolicies = onSnapshot(collection(db, 'mdm_policies'), (snap) => {
-        if (!snap.empty) {
-          state.policies = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          if (!state.policies.find(p => p.id === state.selectedPolicyId)) {
-            state.selectedPolicyId = state.policies[0].id;
-          }
+    function populateSelectOptions(selectId, options, preferredValue) {
+      const el = document.getElementById(selectId);
+      if (!el) return;
+      const current = preferredValue || el.value;
+      const list = options.slice();
+      if (current && !list.includes(current)) list.unshift(current);
+      el.innerHTML = list.map(opt => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`).join('');
+      if (current && list.includes(current)) {
+        el.value = current;
+      }
+    }
+
+    function populateRoleAndDutyPostSelects(customRoles, customPosts) {
+      const roles = Array.isArray(customRoles) && customRoles.length ? customRoles : getRolesList();
+      const posts = Array.isArray(customPosts) && customPosts.length ? customPosts : getDutyPostsList();
+
+      populateSelectOptions('qrSiteSelect', posts);
+      populateSelectOptions('enrollRole', roles);
+      populateSelectOptions('enrollSite', posts);
+      populateSelectOptions('mobEnrollRole', roles);
+      populateSelectOptions('mobEnrollSite', posts);
+
+      // Optional Employees Database Auto-Fill Picker in Manual Add Tab
+      const wrapper = document.getElementById('enrollDbEmployeeWrapper');
+      const picker = document.getElementById('enrollEmployeePicker');
+      if (wrapper && picker) {
+        if (state.dbEmployees.length > 0) {
+          wrapper.classList.remove('hidden');
+          picker.innerHTML = `<option value="">-- Select employee from database --</option>` +
+            state.dbEmployees.map(emp => {
+              const meta = [emp.role, emp.dutyPost].filter(Boolean).join(' • ');
+              return `<option value="${escapeHtml(emp.id)}">${escapeHtml(emp.name)}${meta ? ' (' + escapeHtml(meta) + ')' : ''}</option>`;
+            }).join('');
         } else {
-          state.policies = JSON.parse(JSON.stringify(DEFAULT_POLICIES));
+          wrapper.classList.add('hidden');
         }
-        renderPolicies();
-      }, (err) => {
-        console.warn('Firestore mdm_policies error:', err);
-      });
-
-      // 3. mdm_commands
-      const qCommands = query(collection(db, 'mdm_commands'), orderBy('createdAt', 'desc'), limit(50));
-      const unsubCommands = onSnapshot(qCommands, (snap) => {
-        state.commands = snap.docs.map(d => {
-          const data = d.data();
-          return {
-            id: d.id,
-            ...data,
-            timestamp: data.createdAt?.toDate ? data.createdAt.toDate().toISOString().replace('T', ' ').substring(0, 19) : getTimestamp()
-          };
-        });
-        renderOverview();
-        if (state.selectedDeviceId) renderDrawer();
-      }, (err) => {
-        console.warn('Firestore mdm_commands error:', err);
-      });
-
-      // 4. mdm_audit_logs
-      const qLogs = query(collection(db, 'mdm_audit_logs'), orderBy('createdAt', 'desc'), limit(100));
-      const unsubLogs = onSnapshot(qLogs, (snap) => {
-        state.logs = snap.docs.map(d => {
-          const data = d.data();
-          return {
-            id: d.id,
-            ...data,
-            timestamp: data.timestamp || (data.createdAt?.toDate ? data.createdAt.toDate().toISOString().replace('T', ' ').substring(0, 19) : getTimestamp())
-          };
-        });
-        renderLogs();
-        updateSidebarIndicators();
-      }, (err) => {
-        console.warn('Firestore mdm_audit_logs error:', err);
-      });
-
-      state.unsubscribers = [unsubDevices, unsubPolicies, unsubCommands, unsubLogs];
-    }
-
-    // =====================================================================
-    // SEED SAMPLE FLEET (writeBatch)
-    // =====================================================================
-    async function seedSampleFleet() {
-      if (state.useFirestore) {
-        try {
-          const batch = writeBatch(db);
-          DEFAULT_DEVICES.forEach(dev => {
-            batch.set(doc(db, 'mdm_devices', dev.id), dev);
-          });
-          DEFAULT_POLICIES.forEach(pol => {
-            batch.set(doc(db, 'mdm_policies', pol.id), pol);
-          });
-          await batch.commit();
-          await addLog('Enrollment', 'Sample Fleet', 'Seeded 8 Accra DKB Anchor devices and 3 policies into Cloud Firestore.');
-          showToast('Seeded 8 DKB Anchor devices & 3 policies to Firestore!', 'success');
-        } catch (err) {
-          console.error('Seed batch error:', err);
-          showToast(`Seed failed (${err.code}). Check Firestore rules.`, 'error');
-        }
-      } else {
-        localStorage.removeItem(STORAGE_KEY);
-        loadLocalState();
-        state.breachSimulated = false;
-        state.selectedPolicyId = state.policies[0].id;
-        state.selectedMapDeviceId = 'DKB-004';
-        closeDeviceDrawer();
-        renderAll();
-        showToast('DKB Anchor demo fleet restored locally.', 'info');
       }
     }
 
+    function onSelectDbEmployee(empId) {
+      if (!empId) return;
+      const emp = state.dbEmployees.find(e => e.id === empId);
+      if (!emp) return;
+      const nameEl = document.getElementById('enrollName');
+      const roleEl = document.getElementById('enrollRole');
+      const siteEl = document.getElementById('enrollSite');
+      if (nameEl && emp.name) nameEl.value = emp.name;
+      if (roleEl && emp.role) {
+        populateSelectOptions('enrollRole', getRolesList(), emp.role);
+        roleEl.value = emp.role;
+      }
+      if (siteEl && emp.dutyPost) {
+        populateSelectOptions('enrollSite', getDutyPostsList(), emp.dutyPost);
+        siteEl.value = emp.dutyPost;
+      }
+    }
+
+    function getMapAnchorForSite(siteName) {
+      if (SITE_MAP_ANCHORS[siteName]) {
+        const base = SITE_MAP_ANCHORS[siteName];
+        const jitterX = (Math.random() - 0.5) * 6;
+        const jitterY = (Math.random() - 0.5) * 6;
+        return {
+          mapPos: { x: Math.max(8, Math.min(92, Math.round(base.x + jitterX))), y: Math.max(10, Math.min(90, Math.round(base.y + jitterY))) },
+          coords: { lat: +(base.lat + (Math.random() - 0.5) * 0.004).toFixed(4), lng: +(base.lng + (Math.random() - 0.5) * 0.004).toFixed(4) }
+        };
+      }
+      return {
+        mapPos: { x: Math.round(20 + Math.random() * 60), y: Math.round(20 + Math.random() * 60) },
+        coords: { lat: +(5.56 + Math.random() * 0.08).toFixed(4), lng: +(-0.20 + Math.random() * 0.05).toFixed(4) }
+      };
+    }
+
     // =====================================================================
-    // FIREBASE AUTHENTICATION HANDLERS
+    // FIREBASE AUTHENTICATION & FIRESTORE REAL-TIME LISTENERS
     // =====================================================================
     function showAuthGate() {
       const modal = document.getElementById('authGateModal');
+      if (!modal) return;
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
 
     function hideAuthGate() {
       const modal = document.getElementById('authGateModal');
+      if (!modal) return;
       modal.classList.add('hidden');
       modal.classList.remove('flex');
     }
 
-    function setAuthMode(mode, clearError = true) {
+    function setAuthMode(mode) {
       state.authMode = mode;
-      const inBtn = document.getElementById('authTabSignIn');
-      const upBtn = document.getElementById('authTabSignUp');
+      const signInBtn = document.getElementById('authTabSignIn');
+      const signUpBtn = document.getElementById('authTabSignUp');
       const submitBtn = document.getElementById('authSubmitBtn');
-      if (clearError) {
-        document.getElementById('authErrorBox').classList.add('hidden');
-      }
+      const errBox = document.getElementById('authErrorBox');
+      if (errBox) errBox.classList.add('hidden');
 
       if (mode === 'signin') {
-        inBtn.className = 'flex-1 py-2 text-xs font-extrabold rounded-lg bg-navy-950 text-gold-400 shadow-sm transition';
-        upBtn.className = 'flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-navy-950 transition';
+        signInBtn.className = 'flex-1 py-2 text-xs font-extrabold rounded-lg bg-navy-950 text-gold-400 shadow-sm transition';
+        signUpBtn.className = 'flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-navy-950 transition';
         submitBtn.textContent = 'Sign In to Command Center';
       } else {
-        upBtn.className = 'flex-1 py-2 text-xs font-extrabold rounded-lg bg-navy-950 text-gold-400 shadow-sm transition';
-        inBtn.className = 'flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-navy-950 transition';
-        submitBtn.textContent = 'Create DKB Anchor Admin Account';
+        signUpBtn.className = 'flex-1 py-2 text-xs font-extrabold rounded-lg bg-navy-950 text-gold-400 shadow-sm transition';
+        signInBtn.className = 'flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-navy-950 transition';
+        submitBtn.textContent = 'Create Admin Account';
       }
     }
 
     function toggleAuthPassword() {
       const input = document.getElementById('authPasswordInput');
+      const showIcon = document.getElementById('eyeIconShow');
+      const hideIcon = document.getElementById('eyeIconHide');
+      if (!input) return;
       const isPass = input.type === 'password';
       input.type = isPass ? 'text' : 'password';
-      document.getElementById('eyeIconShow').classList.toggle('hidden', isPass);
-      document.getElementById('eyeIconHide').classList.toggle('hidden', !isPass);
+      showIcon.classList.toggle('hidden', isPass);
+      hideIcon.classList.toggle('hidden', !isPass);
     }
 
-    function getFriendlyAuthError(err) {
-      const code = err?.code || 'unknown';
+    function mapAuthError(code, fallbackMsg) {
       const map = {
-        'auth/invalid-credential': 'Invalid email or password. Please check your credentials or switch to "Create Admin Account".',
-        'auth/invalid-email': 'Please enter a valid email address.',
-        'auth/user-not-found': 'No admin account found with this email. Switch to "Create Admin Account" to register.',
+        'auth/invalid-credential': 'Invalid email or password. Please check your credentials and try again.',
+        'auth/user-not-found': 'No admin account found with that email address.',
         'auth/wrong-password': 'Incorrect password. Please try again.',
-        'auth/email-already-in-use': 'An admin account with this email already exists. Switch to "Admin Sign In".',
-        'auth/weak-password': 'Password should be at least 6 characters long.',
-        'auth/configuration-not-found': 'Firebase Authentication is not initialized yet. Open Firebase Console (dkb-anchor-management-system) → Build → Authentication → Get Started → Sign-in method → Enable Email/Password.',
-        'auth/operation-not-allowed': 'Email/Password sign-in is disabled in Firebase Console. Go to Build → Authentication → Sign-in method → Email/Password and enable it.',
-        'auth/unauthorized-domain': 'This preview domain is not in Firebase Authorized Domains. Add it under Authentication → Settings → Authorized domains, or click "Continue in Local Demo Mode".',
-        'auth/too-many-requests': 'Too many failed attempts. Please wait a few minutes and try again.',
-        'auth/network-request-failed': 'Network error. Please check your internet connection.'
+        'auth/email-already-in-use': 'An account with this email already exists. Switch to "Admin Sign In".',
+        'auth/weak-password': 'Password is too weak. Please use at least 6 characters.',
+        'auth/invalid-email': 'Please enter a valid email address.',
+        'auth/configuration-not-found': 'Firebase Authentication is not enabled yet. In Firebase Console (dkb-anchor-management-system) -> Authentication -> Get Started -> Enable Email/Password.',
+        'auth/operation-not-allowed': 'Email/Password sign-in is disabled in Firebase Console. Enable it under Authentication -> Sign-in method.',
+        'auth/unauthorized-domain': 'This preview domain is not authorized in Firebase Console -> Authentication -> Settings -> Authorized domains.'
       };
-      return map[code] || `Authentication error (${code}): ${err?.message || 'Check Firebase Console settings or use Local Demo Mode.'}`;
+      return map[code] || fallbackMsg || 'Authentication failed. Please try again.';
     }
 
     async function handleAuthSubmit(e) {
       e.preventDefault();
       const email = document.getElementById('authEmailInput').value.trim();
       const password = document.getElementById('authPasswordInput').value;
+      const submitBtn = document.getElementById('authSubmitBtn');
       const errBox = document.getElementById('authErrorBox');
-      const btn = document.getElementById('authSubmitBtn');
-      errBox.classList.add('hidden');
-      btn.disabled = true;
-      btn.textContent = state.authMode === 'signin' ? 'Signing In...' : 'Creating Account...';
+
+      if (errBox) errBox.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.textContent = state.authMode === 'signin' ? 'Signing In...' : 'Creating Account...';
 
       try {
         if (state.authMode === 'signin') {
           await signInWithEmailAndPassword(auth, email, password);
-          showToast(`Welcome back, ${email}!`, 'success');
+          showToast('Signed in to DKB Anchor MDM!', 'success');
         } else {
           await createUserWithEmailAndPassword(auth, email, password);
-          showToast(`Admin account created for ${email}!`, 'success');
+          showToast('Admin account created! Ensure your role is set in Firestore users/{uid}.', 'success');
         }
-        hideAuthGate();
       } catch (err) {
         console.error('Firebase Auth error:', err);
-        errBox.textContent = getFriendlyAuthError(err);
-        errBox.classList.remove('hidden');
+        if (errBox) {
+          errBox.textContent = mapAuthError(err.code, err.message);
+          errBox.classList.remove('hidden');
+        }
       } finally {
-        btn.disabled = false;
-        setAuthMode(state.authMode, false);
+        submitBtn.disabled = false;
+        submitBtn.textContent = state.authMode === 'signin' ? 'Sign In to Command Center' : 'Create Admin Account';
       }
     }
 
     function enterLocalDemoMode() {
-      hideAuthGate();
       detachFirestoreListeners();
-      state.useFirestore = false;
+      state.isFirestoreLive = false;
+      state.currentUser = null;
       loadLocalState();
       updateConnectionUI();
+      hideAuthGate();
       renderAll();
-      showToast('Running in Local Demo Mode (localStorage).', 'info');
+      showToast('Running in Local Demo Mode (saved in browser).', 'warning');
     }
 
     async function handleAuthFooterAction() {
-      if (state.user) {
+      if (state.currentUser) {
         try {
           await signOut(auth);
-          detachFirestoreListeners();
-          state.user = null;
-          state.useFirestore = false;
-          updateConnectionUI();
-          showAuthGate();
           showToast('Signed out of DKB Anchor MDM.', 'info');
         } catch (err) {
-          showToast('Error signing out.', 'error');
+          showToast('Sign-out error: ' + err.message, 'error');
         }
       } else {
         showAuthGate();
       }
     }
 
-    // Auth State Observer
-    onAuthStateChanged(auth, (user) => {
-      state.user = user;
-      if (user) {
-        hideAuthGate();
-        startFirestoreListeners();
+    function updateConnectionUI() {
+      const pill = document.getElementById('liveStatusPill');
+      const dot = document.getElementById('liveStatusDot');
+      const text = document.getElementById('liveStatusText');
+      const userEmailEl = document.getElementById('sidebarUserEmail');
+      const avatarEl = document.getElementById('sidebarAvatar');
+      const connSub = document.getElementById('sidebarConnSub');
+      const connDot = document.getElementById('sidebarConnDot');
+      const connText = document.getElementById('sidebarConnText');
+      const actionBtn = document.getElementById('sidebarAuthActionBtn');
+
+      if (state.isFirestoreLive && state.currentUser) {
+        if (pill) pill.className = 'flex items-center gap-2 text-xs font-semibold text-emerald-800 bg-emerald-50 px-3.5 py-2 rounded-xl border border-emerald-200';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        if (text) text.textContent = 'Firestore Live (dkb-anchor-management-system)';
+        if (userEmailEl) userEmailEl.textContent = state.currentUser.email || 'Admin User';
+        if (avatarEl) avatarEl.textContent = (state.currentUser.email || 'AD').slice(0, 2).toUpperCase();
+        if (connSub) connSub.className = 'text-[10px] text-emerald-400 flex items-center gap-1 font-medium';
+        if (connDot) connDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse';
+        if (connText) connText.textContent = 'Cloud Sync Active';
+        if (actionBtn) actionBtn.textContent = 'Sign Out';
       } else {
-        detachFirestoreListeners();
-        state.useFirestore = false;
-        updateConnectionUI();
+        if (pill) pill.className = 'flex items-center gap-2 text-xs font-semibold text-amber-800 bg-amber-50 px-3.5 py-2 rounded-xl border border-amber-200';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        if (text) text.textContent = 'Local Demo Mode';
+        if (userEmailEl) userEmailEl.textContent = state.currentUser ? state.currentUser.email : 'Local Demo Mode';
+        if (avatarEl) avatarEl.textContent = 'DKB';
+        if (connSub) connSub.className = 'text-[10px] text-amber-400 flex items-center gap-1 font-medium';
+        if (connDot) connDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 inline-block';
+        if (connText) connText.textContent = 'Offline / Demo';
+        if (actionBtn) actionBtn.textContent = state.currentUser ? 'Sign Out' : 'Sign In';
       }
-    });
-
-    // =====================================================================
-    // HELPERS & FIRESTORE WRITE WRAPPERS
-    // =====================================================================
-    function getTimestamp() {
-      return new Date().toISOString().replace('T', ' ').substring(0, 19);
     }
 
-    function getActorLabel() {
-      return state.user ? state.user.email : 'Admin (Demo)';
+    function detachFirestoreListeners() {
+      unsubscribers.forEach(unsub => {
+        try { unsub(); } catch (e) {}
+      });
+      unsubscribers = [];
     }
 
-    async function addLog(actionType, target, details, actor = null) {
-      const logEntry = {
-        timestamp: getTimestamp(),
+    function attachFirestoreListeners() {
+      detachFirestoreListeners();
+      state.isFirestoreLive = true;
+      updateConnectionUI();
+
+      const handleFirestoreErr = (colName, err) => {
+        console.warn(`Firestore listener error on ${colName}:`, err);
+        if (err.code === 'permission-denied' && ['mdm_devices', 'mdm_policies'].includes(colName)) {
+          detachFirestoreListeners();
+          state.isFirestoreLive = false;
+          loadLocalState();
+          updateConnectionUI();
+          renderAll();
+          showToast('Firestore permission denied for your role. Switched to Local Demo Mode. Publish firestore.rules & verify users/{uid} role.', 'warning');
+        }
+      };
+
+      // 1. Devices
+      unsubscribers.push(onSnapshot(collection(db, 'mdm_devices'), snap => {
+        state.devices = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        state.devices.sort((a, b) => String(a.id).localeCompare(String(b.id)));
+        const banner = document.getElementById('emptyFirestoreBanner');
+        if (banner) banner.classList.toggle('hidden', state.devices.length > 0);
+        renderAll();
+      }, err => handleFirestoreErr('mdm_devices', err)));
+
+      // 2. Policies
+      unsubscribers.push(onSnapshot(collection(db, 'mdm_policies'), snap => {
+        const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        state.policies = docs.length ? docs : JSON.parse(JSON.stringify(DEFAULT_POLICIES));
+        if (!state.policies.some(p => p.id === state.selectedPolicyId) && state.policies.length) {
+          state.selectedPolicyId = state.policies[0].id;
+        }
+        renderAll();
+      }, err => handleFirestoreErr('mdm_policies', err)));
+
+      // 3. Commands
+      const cmdQ = query(collection(db, 'mdm_commands'), orderBy('createdAt', 'desc'), limit(50));
+      unsubscribers.push(onSnapshot(cmdQ, snap => {
+        state.commands = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (state.selectedDeviceId) renderDrawer();
+        renderOverview();
+      }, err => console.warn('mdm_commands listener:', err.message)));
+
+      // 4. Audit Logs
+      const logQ = query(collection(db, 'mdm_audit_logs'), orderBy('createdAt', 'desc'), limit(100));
+      unsubscribers.push(onSnapshot(logQ, snap => {
+        state.logs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderLogs();
+      }, err => console.warn('mdm_audit_logs listener:', err.message)));
+
+      // 5. Sync Roles & Duty Posts from existing HR/Operations collections
+      const rebuildDbLists = () => {
+        populateRoleAndDutyPostSelects();
+      };
+
+      let empRoles = new Set();
+      let empPosts = new Set();
+      let clientPosts = new Set();
+      let locPosts = new Set();
+
+      const mergeAndSyncDbMeta = () => {
+        state.dbRoles = Array.from(empRoles);
+        state.dbDutyPosts = Array.from(new Set([...empPosts, ...clientPosts, ...locPosts]));
+        rebuildDbLists();
+      };
+
+      unsubscribers.push(onSnapshot(collection(db, 'employees'), snap => {
+        empRoles = new Set();
+        empPosts = new Set();
+        state.dbEmployees = [];
+        snap.docs.forEach(d => {
+          const data = d.data() || {};
+          const name = data.name || data.fullName || [data.firstName, data.lastName].filter(Boolean).join(' ').trim();
+          const role = data.role || data.position || data.designation || data.jobTitle || '';
+          const dutyPost = data.dutyPost || data.site || data.location || data.assignedSite || data.clientSite || '';
+          if (role) empRoles.add(String(role).trim());
+          if (dutyPost) empPosts.add(String(dutyPost).trim());
+          if (name) state.dbEmployees.push({ id: d.id, name, role: String(role).trim(), dutyPost: String(dutyPost).trim() });
+        });
+        state.dbEmployees.sort((a, b) => a.name.localeCompare(b.name));
+        mergeAndSyncDbMeta();
+      }, err => console.warn('employees sync skipped:', err.code)));
+
+      unsubscribers.push(onSnapshot(collection(db, 'clients'), snap => {
+        clientPosts = new Set();
+        snap.docs.forEach(d => {
+          const data = d.data() || {};
+          const siteName = data.name || data.clientSite || data.siteName || '';
+          if (siteName) clientPosts.add(String(siteName).trim());
+        });
+        mergeAndSyncDbMeta();
+      }, err => console.warn('clients sync skipped:', err.code)));
+
+      unsubscribers.push(onSnapshot(collection(db, 'locations'), snap => {
+        locPosts = new Set();
+        snap.docs.forEach(d => {
+          const data = d.data() || {};
+          const locName = data.name || data.locationName || data.site || data.dutyPost || '';
+          if (locName) locPosts.add(String(locName).trim());
+        });
+        mergeAndSyncDbMeta();
+      }, err => console.warn('locations sync skipped:', err.code)));
+    }
+
+    async function seedSampleFleet() {
+      if (state.isFirestoreLive) {
+        try {
+          const batch = writeBatch(db);
+          DEFAULT_POLICIES.forEach(pol => {
+            batch.set(doc(db, 'mdm_policies', pol.id), pol, { merge: true });
+          });
+          DEFAULT_DEVICES.forEach(dev => {
+            batch.set(doc(db, 'mdm_devices', dev.id), dev, { merge: true });
+          });
+          await batch.commit();
+          await appendAuditLog('System', 'Fleet Seeder', 'Populated 8 DKB Anchor sample guard devices and 3 policies into Firestore.');
+          showToast('Seeded 8 devices and 3 policies into Firestore!', 'success');
+        } catch (err) {
+          showToast('Seed failed: ' + (err.code || err.message), 'error');
+        }
+      } else {
+        state.devices = JSON.parse(JSON.stringify(DEFAULT_DEVICES));
+        state.policies = JSON.parse(JSON.stringify(DEFAULT_POLICIES));
+        state.logs = JSON.parse(JSON.stringify(DEFAULT_LOGS));
+        saveLocalState();
+        renderAll();
+        showToast('Sample fleet restored in Local Demo Mode.', 'success');
+      }
+    }
+
+    async function appendAuditLog(actionType, target, details, extra = {}) {
+      const entry = {
+        timestamp: formatNowTimestamp(),
         actionType,
         target,
         details,
-        actor: actor || getActorLabel()
+        actor: state.currentUser ? state.currentUser.email : 'Admin (Local)',
+        ...extra
       };
-      if (state.useFirestore) {
+      if (state.isFirestoreLive || extra.enrollToken) {
         try {
           await addDoc(collection(db, 'mdm_audit_logs'), {
-            ...logEntry,
+            ...entry,
             createdAt: serverTimestamp()
           });
           return;
-        } catch (err) {
-          console.warn('Audit log write failed:', err);
+        } catch (e) {
+          console.warn('Could not write audit log to Firestore:', e.message);
         }
       }
-      state.logs.unshift({ id: 'log-' + Date.now(), ...logEntry });
+      state.logs.unshift({ id: 'log-' + Date.now(), ...entry });
       saveLocalState();
       renderLogs();
-      updateSidebarIndicators();
-    }
-
-    async function enqueueCommand(device, command, payload = {}) {
-      const cmdId = 'cmd-' + Date.now();
-      const cmdDoc = {
-        deviceId: device.id,
-        deviceName: device.employeeName,
-        command,
-        payload,
-        status: 'pending',
-        issuedBy: getActorLabel()
-      };
-      if (state.useFirestore) {
-        try {
-          await addDoc(collection(db, 'mdm_commands'), {
-            ...cmdDoc,
-            createdAt: serverTimestamp()
-          });
-          // Also mirror latest command onto device doc so QR-enrolled mobile agents receive it live
-          if (command !== 'WIPE') {
-            await updateDoc(doc(db, 'mdm_devices', device.id), {
-              lastCommand: { id: cmdId, command, payload, at: getTimestamp() }
-            });
-          }
-          return;
-        } catch (err) {
-          console.warn('Command queue write failed:', err);
-        }
-      }
-      state.commands.unshift({
-        id: cmdId,
-        ...cmdDoc,
-        timestamp: getTimestamp()
-      });
-      saveLocalState();
-    }
-
-    async function persistDeviceUpdate(deviceId, updates) {
-      if (state.useFirestore) {
-        try {
-          await updateDoc(doc(db, 'mdm_devices', deviceId), updates);
-          return;
-        } catch (err) {
-          console.warn('Device update failed:', err);
-        }
-      }
-      const d = state.devices.find(dev => dev.id === deviceId);
-      if (d) Object.assign(d, updates);
-      saveLocalState();
-      renderAll();
-      if (state.selectedDeviceId === deviceId) renderDrawer();
-    }
-
-    function getPolicyName(policyId) {
-      const p = state.policies.find(pol => pol.id === policyId);
-      return p ? p.name : 'Unassigned';
-    }
-
-    function getStatusBadge(status) {
-      const map = {
-        Online: 'bg-emerald-100 text-emerald-800 border border-emerald-200',
-        Locked: 'bg-amber-100 text-amber-800 border border-amber-200',
-        Alert: 'bg-rose-100 text-rose-800 border border-rose-200',
-        Offline: 'bg-slate-200 text-slate-700 border border-slate-300'
-      };
-      const dot = {
-        Online: 'bg-emerald-500',
-        Locked: 'bg-amber-500',
-        Alert: 'bg-rose-500 animate-pulse',
-        Offline: 'bg-slate-400'
-      };
-      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${map[status] || map.Offline}">
-        <span class="w-1.5 h-1.5 rounded-full ${dot[status] || dot.Offline}"></span>${status}
-      </span>`;
     }
 
     // =====================================================================
-    // NAVIGATION
+    // NAVIGATION & RESPONSIVE SIDEBAR
     // =====================================================================
-    const VIEW_TITLES = {
-      overview: ['Overview & Fleet', 'Real-time guard device telemetry, kiosk enforcement, and Accra site monitoring.'],
-      policies: ['Policy Manager', 'Configure Android Management API (AMAPI) profiles and push to DKB Anchor handsets.'],
-      map: ['Live Map & Geofencing', 'Monitor Accra deployment zones (BelRose Place, East Legon HQ, Airport Residential, Osu Post).'],
-      logs: ['Audit Logs', 'Chronological trail of all remote commands, alerts, policy updates, and enrollments.']
-    };
+    function closeMobileMenu() {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('sidebarOverlay');
+      if (sb) sb.classList.add('-translate-x-full');
+      if (ov) ov.classList.add('hidden');
+    }
 
-    function switchView(view) {
-      state.activeView = view;
+    function openMobileMenu() {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('sidebarOverlay');
+      if (sb) sb.classList.remove('-translate-x-full');
+      if (ov) ov.classList.remove('hidden');
+    }
+
+    function switchView(viewName) {
+      state.currentView = viewName;
       ['overview', 'policies', 'map', 'logs'].forEach(v => {
-        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== viewName);
       });
-      document.getElementById('pageTitle').textContent = VIEW_TITLES[view][0];
-      document.getElementById('pageSubtitle').textContent = VIEW_TITLES[view][1];
 
       document.querySelectorAll('.nav-item').forEach(btn => {
-        const isActive = btn.dataset.view === view;
-        if (isActive) {
-          btn.classList.add('bg-navy-900', 'text-gold-400', 'border-l-4', 'border-gold-500', 'shadow-sm');
-          btn.classList.remove('text-slate-300', 'hover:bg-navy-900/60', 'hover:text-white');
-        } else {
-          btn.classList.remove('bg-navy-900', 'text-gold-400', 'border-l-4', 'border-gold-500', 'shadow-sm');
-          btn.classList.add('text-slate-300', 'hover:bg-navy-900/60', 'hover:text-white');
-        }
+        const active = btn.dataset.view === viewName;
+        btn.className = active
+          ? 'nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold bg-navy-900 text-gold-400 border border-gold-500/30 shadow-sm transition'
+          : 'nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-navy-900/60 hover:text-white transition';
       });
+
+      const meta = {
+        overview: ['Overview & Fleet', 'Real-time guard device telemetry, kiosk enforcement, and Accra site monitoring.'],
+        policies: ['Policy Manager', 'Configure Android Management API (AMAPI) restrictions and push profiles to field devices.'],
+        map: ['Live Map & Geofencing', 'Monitor Accra guard deployment perimeters and respond to geofence breaches.'],
+        logs: ['Audit Logs', 'Chronological trail of remote commands, enrollments, policy updates, and alerts.']
+      };
+      const titleEl = document.getElementById('pageTitle');
+      const subEl = document.getElementById('pageSubtitle');
+      if (titleEl && meta[viewName]) titleEl.textContent = meta[viewName][0];
+      if (subEl && meta[viewName]) subEl.textContent = meta[viewName][1];
 
       closeMobileMenu();
       renderAll();
     }
 
-    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
-      document.getElementById('sidebar').classList.remove('-translate-x-full');
-      document.getElementById('sidebarOverlay').classList.remove('hidden');
-    });
-
-    function closeMobileMenu() {
-      document.getElementById('sidebar').classList.add('-translate-x-full');
-      document.getElementById('sidebarOverlay').classList.add('hidden');
+    // =====================================================================
+    // RENDER: OVERVIEW & FLEET TABLE
+    // =====================================================================
+    function getStatusBadgeHtml(status) {
+      const map = {
+        Online: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        Alert: 'bg-rose-50 text-rose-700 border-rose-200 animate-pulse',
+        Locked: 'bg-amber-50 text-amber-800 border-amber-200',
+        Offline: 'bg-slate-100 text-slate-600 border-slate-200'
+      };
+      const dot = {
+        Online: 'bg-emerald-500',
+        Alert: 'bg-rose-500',
+        Locked: 'bg-amber-500',
+        Offline: 'bg-slate-400'
+      };
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${map[status] || map.Offline}">
+        <span class="w-1.5 h-1.5 rounded-full ${dot[status] || dot.Offline}"></span>${escapeHtml(status || 'Unknown')}
+      </span>`;
     }
 
-    function updateSidebarIndicators() {
-      document.getElementById('sidebarLogCount').textContent = state.logs.length;
-      const hasAlerts = state.devices.some(d => d.status === 'Alert' || !d.inZone);
-      document.getElementById('sidebarAlertDot').classList.toggle('hidden', !hasAlerts);
+    function getPolicyName(policyId) {
+      const p = state.policies.find(x => x.id === policyId);
+      return p ? p.name : 'Unassigned';
     }
 
-    // =====================================================================
-    // RENDER: OVERVIEW & FLEET
-    // =====================================================================
     function renderOverview() {
       const total = state.devices.length;
       const online = state.devices.filter(d => d.status === 'Online').length;
-      const lockedKiosk = state.devices.filter(d => d.kioskMode || d.status === 'Locked').length;
-      const compliant = state.devices.filter(d => d.status !== 'Alert' && d.inZone).length;
+      const alerts = state.devices.filter(d => d.status === 'Alert' || !d.inZone).length;
+      const compliant = state.devices.filter(d => d.status !== 'Alert' && d.inZone !== false).length;
       const complianceRate = total ? Math.round((compliant / total) * 100) : 100;
-      const pendingCmds = state.commands.filter(c => c.status === 'pending').length;
+      const pendingCmds = state.commands.filter(c => c.status === 'Pending').length;
 
-      document.getElementById('kpiGrid').innerHTML = `
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
-          <div>
-            <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Devices</p>
-            <p class="text-2xl font-extrabold text-navy-950 mt-1">${total}</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">DKB Anchor fleet</p>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-navy-950/5 text-navy-950 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3"/></svg>
-          </div>
-        </div>
+      const alertDot = document.getElementById('sidebarAlertDot');
+      if (alertDot) alertDot.classList.toggle('hidden', alerts === 0);
 
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
-          <div>
-            <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Online Now</p>
-            <p class="text-2xl font-extrabold text-emerald-600 mt-1">${online}</p>
-            <p class="text-[11px] text-emerald-600 font-semibold mt-0.5">${total ? Math.round((online/total)*100) : 0}% active</p>
+      const kpiGrid = document.getElementById('kpiGrid');
+      if (kpiGrid) {
+        const cards = [
+          { label: 'Total Enrolled Fleet', val: total, sub: 'Active DKB Handsets', accent: 'border-navy-900/15', numCls: 'text-navy-950' },
+          { label: 'Online & Reporting', val: online, sub: `${total ? Math.round((online / total) * 100) : 0}% active telemetry`, accent: 'border-emerald-200', numCls: 'text-emerald-600' },
+          { label: 'Active Alerts / Breaches', val: alerts, sub: alerts ? 'Requires attention' : 'All perimeters secure', accent: alerts ? 'border-rose-300 bg-rose-50/40' : 'border-slate-200', numCls: alerts ? 'text-rose-600' : 'text-navy-950' },
+          { label: 'Compliance Rate', val: `${complianceRate}%`, sub: 'AMAPI policy baseline', accent: 'border-gold-500/40', numCls: 'text-navy-950' },
+          { label: 'Pending Commands', val: pendingCmds, sub: `${state.commands.length} total queued`, accent: 'border-slate-200', numCls: 'text-navy-900' }
+        ];
+        kpiGrid.innerHTML = cards.map(c => `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border ${c.accent}">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">${c.label}</p>
+            <p class="text-2xl font-extrabold mt-1.5 ${c.numCls}">${c.val}</p>
+            <p class="text-[11px] text-slate-400 mt-1 font-medium">${c.sub}</p>
           </div>
-          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 011.06 0z"/></svg>
-          </div>
-        </div>
+        `).join('');
+      }
 
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
-          <div>
-            <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Locked / Kiosk</p>
-            <p class="text-2xl font-extrabold text-navy-950 mt-1">${lockedKiosk}</p>
-            <p class="text-[11px] text-gold-600 font-semibold mt-0.5">Work-app restricted</p>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-gold-500/20 text-navy-950 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
-          </div>
-        </div>
+      // Filter pills
+      const pillsEl = document.getElementById('statusFilterPills');
+      if (pillsEl) {
+        const statuses = ['All', 'Online', 'Alert', 'Locked', 'Offline'];
+        pillsEl.innerHTML = statuses.map(s => {
+          const active = state.statusFilter === s;
+          return `<button onclick="setStatusFilter('${s}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${active ? 'bg-navy-950 text-gold-400 shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${s}</button>`;
+        }).join('');
+      }
 
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
-          <div>
-            <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Compliance Rate</p>
-            <p class="text-2xl font-extrabold text-navy-950 mt-1">${complianceRate}%</p>
-            <p class="text-[11px] text-slate-500 font-medium mt-0.5">${compliant}/${total} in-zone</p>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
-          <div>
-            <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Pending Commands</p>
-            <p class="text-2xl font-extrabold text-amber-600 mt-1">${pendingCmds}</p>
-            <p class="text-[11px] text-amber-600 font-semibold mt-0.5">Queued for agents</p>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
-          </div>
-        </div>
-      `;
-
-      const filters = ['All', 'Online', 'Offline', 'Locked', 'Alert'];
-      document.getElementById('statusFilterPills').innerHTML = filters.map(f => {
-        const active = state.statusFilter === f;
-        return `<button onclick="setStatusFilter('${f}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${
-          active ? 'bg-navy-950 text-gold-400 shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-        }">${f}</button>`;
-      }).join('');
-
-      const q = state.searchQuery.toLowerCase();
+      // Filtered devices
+      const q = state.searchQuery.trim().toLowerCase();
       const filtered = state.devices.filter(d => {
-        const matchesStatus = state.statusFilter === 'All' || d.status === state.statusFilter;
-        const matchesQuery = !q ||
+        const matchStatus = state.statusFilter === 'All' || d.status === state.statusFilter;
+        const matchSearch = !q ||
           (d.employeeName || '').toLowerCase().includes(q) ||
           (d.id || '').toLowerCase().includes(q) ||
           (d.model || '').toLowerCase().includes(q) ||
           (d.site || '').toLowerCase().includes(q) ||
           (d.role || '').toLowerCase().includes(q);
-        return matchesStatus && matchesQuery;
+        return matchStatus && matchSearch;
       });
 
       const tbody = document.getElementById('deviceTableBody');
-      const emptyState = document.getElementById('emptyDevicesState');
+      const emptyEl = document.getElementById('emptyDevicesState');
+      if (!tbody) return;
+
       if (filtered.length === 0) {
         tbody.innerHTML = '';
-        emptyState.classList.remove('hidden');
+        if (emptyEl) emptyEl.classList.remove('hidden');
         return;
       }
-      emptyState.classList.add('hidden');
+      if (emptyEl) emptyEl.classList.add('hidden');
 
       tbody.innerHTML = filtered.map(d => {
-        const batColor = d.battery <= 20 ? 'bg-rose-500' : d.battery <= 50 ? 'bg-amber-400' : 'bg-emerald-500';
+        const batt = Number(d.battery || 0);
+        const battColor = batt <= 20 ? 'bg-rose-500' : batt <= 50 ? 'bg-amber-500' : 'bg-emerald-500';
         return `
-          <tr onclick="openDeviceDrawer('${d.id}')" class="hover:bg-slate-50/90 cursor-pointer transition group">
+          <tr class="hover:bg-slate-50/90 transition">
             <td class="py-3.5 px-5">
-              <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-full bg-navy-950 text-gold-400 font-extrabold text-xs flex items-center justify-center shrink-0">
-                  ${(d.employeeName || 'DK').split(' ').map(n => n[0]).join('').substring(0, 2)}
-                </div>
-                <div>
-                  <p class="font-bold text-navy-950 group-hover:text-navy-700">${d.employeeName}</p>
-                  <p class="text-xs text-slate-500">${d.role}</p>
-                </div>
-              </div>
+              <div class="font-bold text-navy-950">${escapeHtml(d.employeeName)}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(d.role || 'Guard')}</div>
             </td>
             <td class="py-3.5 px-4">
-              <p class="font-semibold text-slate-800">${d.model}</p>
-              <span class="font-mono text-[11px] text-slate-500">${d.id}</span>
-              ${d.kioskMode ? '<span class="ml-1.5 bg-gold-500/20 text-navy-950 border border-gold-500/40 px-1.5 py-0.5 rounded text-[10px] font-extrabold">KIOSK</span>' : ''}
+              <div class="font-semibold text-slate-800 text-xs">${escapeHtml(d.model)}</div>
+              <div class="text-[11px] font-mono text-slate-400">${escapeHtml(d.id)} • ${escapeHtml(d.os || 'Android')}</div>
             </td>
             <td class="py-3.5 px-4">
-              <span class="text-xs font-semibold text-navy-900">${d.site}</span>
-              <p class="text-[10px] text-slate-400">${d.lastSeen} • ${d.signal || '4G LTE'}</p>
+              <div class="text-xs font-bold text-navy-900">${escapeHtml(d.site)}</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(d.signal || '4G LTE')} • ${escapeHtml(d.lastSeen || 'Just now')}</div>
             </td>
             <td class="py-3.5 px-4">
-              ${getStatusBadge(d.status)}
-              ${d.alertReason ? `<p class="text-[10px] text-rose-600 font-semibold mt-1 max-w-[165px] truncate" title="${d.alertReason}">${d.alertReason}</p>` : ''}
+              ${getStatusBadgeHtml(d.status)}
+              ${d.kioskMode ? '<span class="ml-1 inline-block text-[10px] font-extrabold bg-gold-500/20 text-navy-950 border border-gold-500/40 px-2 py-0.5 rounded-full">KIOSK</span>' : ''}
             </td>
             <td class="py-3.5 px-4">
               <div class="flex items-center gap-2">
-                <div class="w-14 h-2 bg-slate-200 rounded-full overflow-hidden">
-                  <div class="h-full ${batColor} rounded-full" style="width: ${d.battery}%"></div>
+                <div class="w-16 h-2 bg-slate-200 rounded-full overflow-hidden">
+                  <div class="h-full ${battColor} rounded-full" style="width:${Math.max(0, Math.min(100, batt))}%"></div>
                 </div>
-                <span class="text-xs font-bold ${d.battery <= 20 ? 'text-rose-600' : 'text-slate-700'}">${d.battery}%</span>
+                <span class="text-xs font-bold text-slate-700">${batt}%</span>
               </div>
             </td>
             <td class="py-3.5 px-4">
-              <span class="text-xs font-semibold text-navy-900 bg-navy-950/5 px-2.5 py-1 rounded-lg">${getPolicyName(d.policyId)}</span>
+              <span class="text-xs font-semibold text-navy-900 bg-navy-950/5 px-2.5 py-1 rounded-lg">${escapeHtml(getPolicyName(d.policyId))}</span>
             </td>
-            <td class="py-3.5 px-5 text-right">
-              <div class="inline-flex items-center justify-end gap-1.5">
-                <button onclick="event.stopPropagation(); openDeviceDrawer('${d.id}')" class="bg-navy-950 hover:bg-navy-800 text-gold-400 text-xs font-bold px-3.5 py-2 rounded-xl transition shadow-2xs">
-                  Control
-                </button>
-                <button onclick="event.stopPropagation(); openDeleteModal('${d.id}')" title="Delete Device" aria-label="Delete Device" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
-                  </svg>
-                </button>
-              </div>
+            <td class="py-3.5 px-5 text-right whitespace-nowrap">
+              <button onclick="openDeviceDrawer('${escapeHtml(d.id)}')" class="bg-navy-950 hover:bg-navy-900 text-gold-400 text-xs font-bold px-3.5 py-2 rounded-lg transition shadow-xs">
+                Control
+              </button>
+              <button onclick="openDeleteModal('${escapeHtml(d.id)}')" title="Delete Device" class="ml-1.5 p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition align-middle">
+                <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
+                </svg>
+              </button>
             </td>
           </tr>
         `;
       }).join('');
     }
 
-    function handleSearch(val) { state.searchQuery = val; renderOverview(); }
-    function setStatusFilter(s) { state.statusFilter = s; renderOverview(); }
+    function handleSearch(val) {
+      state.searchQuery = val;
+      renderOverview();
+    }
+
+    function setStatusFilter(status) {
+      state.statusFilter = status;
+      renderOverview();
+    }
+
     function clearFilters() {
       state.searchQuery = '';
       state.statusFilter = 'All';
-      document.getElementById('deviceSearchInput').value = '';
+      const inp = document.getElementById('deviceSearchInput');
+      if (inp) inp.value = '';
       renderOverview();
     }
 
     // =====================================================================
-    // REMOTE CONTROL SLIDE-OVER DRAWER
+    // RENDER: REMOTE CONTROL SLIDE-OVER DRAWER
     // =====================================================================
     function openDeviceDrawer(deviceId) {
       state.selectedDeviceId = deviceId;
       renderDrawer();
-      document.getElementById('drawerBackdrop').classList.remove('hidden');
-      document.getElementById('deviceDrawer').classList.remove('translate-x-full');
+      const backdrop = document.getElementById('drawerBackdrop');
+      const drawer = document.getElementById('deviceDrawer');
+      if (backdrop) backdrop.classList.remove('hidden');
+      if (drawer) drawer.classList.remove('translate-x-full');
     }
 
     function closeDeviceDrawer() {
-      document.getElementById('drawerBackdrop').classList.add('hidden');
-      document.getElementById('deviceDrawer').classList.add('translate-x-full');
       state.selectedDeviceId = null;
+      const backdrop = document.getElementById('drawerBackdrop');
+      const drawer = document.getElementById('deviceDrawer');
+      if (backdrop) backdrop.classList.add('hidden');
+      if (drawer) drawer.classList.add('translate-x-full');
     }
 
     function renderDrawer() {
-      const d = state.devices.find(dev => dev.id === state.selectedDeviceId);
-      if (!d) return;
+      const dev = state.devices.find(d => d.id === state.selectedDeviceId);
+      if (!dev) return;
 
-      document.getElementById('drawerEmployeeName').textContent = d.employeeName;
-      document.getElementById('drawerDeviceMeta').textContent = `${d.role} • ${d.site} • ${d.id}`;
-      document.getElementById('drawerStatusBadge').innerHTML = getStatusBadge(d.status);
+      document.getElementById('drawerEmployeeName').textContent = dev.employeeName;
+      document.getElementById('drawerStatusBadge').innerHTML = getStatusBadgeHtml(dev.status);
+      document.getElementById('drawerDeviceMeta').textContent = `${dev.id} • ${dev.model} • ${dev.site}`;
 
-      const isLocked = d.status === 'Locked';
-      const isAlarming = state.alarmDeviceId === d.id;
-      const deviceCmds = state.commands.filter(c => c.deviceId === d.id).slice(0, 5);
+      const deviceCmds = state.commands.filter(c => c.deviceId === dev.id).slice(0, 6);
+      const isLocked = dev.status === 'Locked';
+      const isAlarmActive = !!activeAlarmTimers[dev.id];
 
       document.getElementById('drawerContent').innerHTML = `
-        <!-- Telemetry Grid -->
-        <div>
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Device Telemetry</h4>
-          <div class="grid grid-cols-2 gap-2.5 text-xs">
-            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-              <p class="text-[10px] text-slate-500 uppercase font-semibold">Model & OS</p>
-              <p class="font-bold text-navy-950 mt-0.5">${d.model}</p>
-              <p class="text-[11px] text-slate-500">${d.os}</p>
-            </div>
-            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-              <p class="text-[10px] text-slate-500 uppercase font-semibold">IMEI Number</p>
-              <p class="font-mono font-bold text-navy-950 mt-1">${d.imei}</p>
-            </div>
-            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-              <p class="text-[10px] text-slate-500 uppercase font-semibold">Battery & Signal</p>
-              <p class="font-bold mt-0.5 ${d.battery <= 20 ? 'text-rose-600' : 'text-navy-950'}">${d.battery}% • ${d.signal}</p>
-            </div>
-            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-              <p class="text-[10px] text-slate-500 uppercase font-semibold">GPS Coordinates</p>
-              <p class="font-mono font-bold text-navy-950 mt-0.5">${d.coords.lat.toFixed(4)}, ${d.coords.lng.toFixed(4)}</p>
-            </div>
-            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-              <p class="text-[10px] text-slate-500 uppercase font-semibold">Active Policy</p>
-              <p class="font-bold text-navy-950 mt-0.5">${getPolicyName(d.policyId)}</p>
-            </div>
-            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-              <p class="text-[10px] text-slate-500 uppercase font-semibold">Kiosk / Lock State</p>
-              <p class="font-bold text-navy-950 mt-0.5">${d.kioskMode ? 'Kiosk ON' : 'Standard'} • ${isLocked ? 'Locked' : 'Unlocked'}</p>
-            </div>
+        <!-- Telemetry Card -->
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+            <p class="text-[10px] font-bold uppercase text-slate-400">Role & Duty Post</p>
+            <p class="font-bold text-navy-950 mt-0.5">${escapeHtml(dev.role || 'Guard')}</p>
+            <p class="text-[11px] text-slate-500">${escapeHtml(dev.site)}</p>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+            <p class="text-[10px] font-bold uppercase text-slate-400">Battery & Signal</p>
+            <p class="font-bold text-navy-950 mt-0.5">${dev.battery || 0}% • ${escapeHtml(dev.signal || '4G LTE')}</p>
+            <p class="text-[11px] text-slate-500">Seen: ${escapeHtml(dev.lastSeen || 'Just now')}</p>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+            <p class="text-[10px] font-bold uppercase text-slate-400">IMEI / Serial</p>
+            <p class="font-mono font-bold text-navy-950 mt-0.5">${escapeHtml(dev.imei || 'N/A')}</p>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+            <p class="text-[10px] font-bold uppercase text-slate-400">Active Policy</p>
+            <p class="font-bold text-navy-950 mt-0.5">${escapeHtml(getPolicyName(dev.policyId))}</p>
           </div>
         </div>
+
+        ${dev.alertReason ? `
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5 text-xs text-rose-800 font-semibold">
+            ⚠ ${escapeHtml(dev.alertReason)}
+          </div>
+        ` : ''}
 
         <!-- Remote Commands -->
-        <div>
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Remote Commands</h4>
+        <div class="space-y-3">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-navy-950">Remote Device Commands</h4>
           <div class="grid grid-cols-2 gap-2.5">
-            <button onclick="cmdToggleLock('${d.id}')" class="py-2.5 px-3 rounded-xl text-xs font-bold transition shadow-2xs ${
-              isLocked ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-navy-950 hover:bg-navy-900 text-gold-400'
-            }">
-              ${isLocked ? '🔓 Unlock Device' : '🔒 Lock Device'}
+            <button onclick="issueRemoteCommand('${escapeHtml(dev.id)}', '${isLocked ? 'UNLOCK' : 'LOCK'}')" class="p-3 rounded-xl font-bold text-xs border transition flex items-center justify-center gap-2 ${isLocked ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700' : 'bg-navy-950 hover:bg-navy-900 text-gold-400 border-navy-800'}">
+              ${isLocked ? '🔓 Unlock Device' : '🔒 Remote Lock'}
             </button>
-
-            <button onclick="cmdToggleKiosk('${d.id}')" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition ${
-              d.kioskMode ? 'bg-gold-500/20 border-gold-500 text-navy-950' : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
-            }">
-              ${d.kioskMode ? 'Disable Kiosk Mode' : 'Enable Kiosk Mode'}
+            <button onclick="toggleDeviceKiosk('${escapeHtml(dev.id)}')" class="p-3 rounded-xl font-bold text-xs border transition flex items-center justify-center gap-2 ${dev.kioskMode ? 'bg-gold-500 hover:bg-gold-400 text-navy-950 border-gold-600' : 'bg-slate-100 hover:bg-slate-200 text-navy-950 border-slate-200'}">
+              ${dev.kioskMode ? '📱 Kiosk: ON' : '📱 Enable Kiosk'}
             </button>
-
-            <button onclick="cmdSoundAlarm('${d.id}')" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition ${isAlarming ? 'alarm-active' : ''}">
-              ${isAlarming ? '🔊 Alarm Ringing...' : '🔔 Sound Alarm'}
+            <button onclick="triggerSoundAlarm('${escapeHtml(dev.id)}')" class="p-3 rounded-xl font-bold text-xs border transition flex items-center justify-center gap-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300 ${isAlarmActive ? 'alarm-active' : ''}">
+              🔊 Sound Alarm
             </button>
-
-            <button onclick="cmdForceSync('${d.id}')" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-navy-950 transition">
-              ↻ Force Sync
+            <button onclick="issueRemoteCommand('${escapeHtml(dev.id)}', 'SYNC')" class="p-3 rounded-xl font-bold text-xs border transition flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 text-navy-950 border-slate-200">
+              🔄 Force Sync
             </button>
           </div>
-        </div>
-
-        <!-- Send On-Screen Alert -->
-        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
-          <label class="block text-xs font-bold text-navy-950 mb-2">Send On-Screen Alert to Handset</label>
-          <div class="flex gap-2">
-            <input id="customAlertInput" type="text" placeholder="e.g., Return to East Legon HQ post..." class="flex-1 text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy-900/20" />
-            <button onclick="cmdSendMessage('${d.id}')" class="bg-navy-950 hover:bg-navy-900 text-gold-400 text-xs font-bold px-4 py-2 rounded-xl transition">Push</button>
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2">
+            <label class="block text-[11px] font-bold text-slate-600">Send On-Screen Dispatch Alert</label>
+            <div class="flex gap-2">
+              <input id="customAlertInput" type="text" placeholder="e.g., Return to East Legon HQ Gate 1 immediately" class="flex-1 text-xs bg-white border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy-900/20" />
+              <button onclick="sendCustomAlertPrompt('${escapeHtml(dev.id)}')" class="bg-navy-950 hover:bg-navy-900 text-gold-400 text-xs font-bold px-3.5 py-2 rounded-lg transition shrink-0">
+                Send
+              </button>
+            </div>
           </div>
         </div>
 
         <!-- Recent Command Queue -->
-        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
-          <div class="flex items-center justify-between mb-2.5">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-navy-950">Recent Command Queue</h4>
-            <span class="text-[10px] font-bold text-slate-500">${deviceCmds.length} recent</span>
-          </div>
-          ${deviceCmds.length === 0
-            ? `<p class="text-xs text-slate-400 italic">No remote commands queued for this handset yet.</p>`
-            : `<div class="space-y-2">
-                ${deviceCmds.map(c => `
-                  <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200/80 text-xs">
-                    <div>
-                      <span class="font-mono font-extrabold text-navy-950">${c.command}</span>
-                      <span class="text-[10px] text-slate-400 ml-2">${c.timestamp || ''}</span>
-                    </div>
-                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">${c.status}</span>
+        <div class="space-y-2">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-navy-950">Recent Command Queue</h4>
+          ${deviceCmds.length === 0 ? `<p class="text-xs text-slate-400 italic">No recent remote commands issued to this handset.</p>` : `
+            <div class="space-y-1.5">
+              ${deviceCmds.map(c => `
+                <div class="flex items-center justify-between text-xs bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2">
+                  <div>
+                    <span class="font-bold text-navy-950">${escapeHtml(c.type)}</span>
+                    ${c.payload ? `<span class="text-slate-500 ml-1">— ${escapeHtml(c.payload)}</span>` : ''}
                   </div>
-                `).join('')}
-              </div>`
-          }
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${escapeHtml(c.status || 'Delivered')}</span>
+                </div>
+              `).join('')}
+            </div>
+          `}
         </div>
 
-        <!-- Danger Zone: Delete & Remote Wipe -->
+        <!-- Danger Zone -->
         <div class="pt-4 border-t border-slate-200 space-y-2.5">
-          <button onclick="openDeleteModal('${d.id}')" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-rose-50 hover:text-rose-700 border border-slate-200 hover:border-rose-200 transition">
-            🗑 Delete / Unenroll Device
-          </button>
-          <button onclick="openWipeModal('${d.id}')" class="w-full py-2.5 px-4 rounded-xl text-xs font-extrabold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">
-            ⚠ Remote Wipe Device (Factory Reset)
-          </button>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-rose-600">Danger Zone</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button onclick="openDeleteModal('${escapeHtml(dev.id)}')" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 hover:border-rose-200 transition">
+              🗑 Delete / Unenroll
+            </button>
+            <button onclick="openWipeModal('${escapeHtml(dev.id)}')" class="w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-rose-600 hover:bg-rose-700 text-white transition shadow-xs">
+              ⚠ Remote Wipe
+            </button>
+          </div>
         </div>
       `;
     }
 
-    async function cmdToggleLock(id) {
-      const d = state.devices.find(dev => dev.id === id);
-      if (!d) return;
-      if (d.status === 'Locked') {
-        const updates = {
-          status: d.inZone ? 'Online' : 'Alert',
-          alertReason: d.inZone ? '' : 'Out of Geofence Perimeter',
-          lastSeen: 'Just now'
-        };
-        await persistDeviceUpdate(id, updates);
-        await enqueueCommand(d, 'UNLOCK');
-        await addLog('Command', `${d.employeeName} (${d.id})`, 'Remote UNLOCK command queued.');
-        showToast(`Unlocked ${d.employeeName}'s handset.`, 'success');
+    async function updateDeviceRecord(deviceId, updates) {
+      if (state.isFirestoreLive) {
+        await updateDoc(doc(db, 'mdm_devices', deviceId), updates);
       } else {
-        const updates = {
-          status: 'Locked',
-          alertReason: 'Admin Remote Lock Active',
-          lastSeen: 'Just now'
-        };
-        await persistDeviceUpdate(id, updates);
-        await enqueueCommand(d, 'LOCK');
-        await addLog('Command', `${d.employeeName} (${d.id})`, 'Remote LOCK command queued.');
-        showToast(`Locked ${d.employeeName}'s handset.`, 'warning');
+        const idx = state.devices.findIndex(d => d.id === deviceId);
+        if (idx !== -1) {
+          state.devices[idx] = { ...state.devices[idx], ...updates };
+          saveLocalState();
+          renderAll();
+        }
       }
     }
 
-    async function cmdToggleKiosk(id) {
-      const d = state.devices.find(dev => dev.id === id);
-      if (!d) return;
-      const nextKiosk = !d.kioskMode;
-      const label = nextKiosk ? 'Enabled' : 'Disabled';
-      await persistDeviceUpdate(id, { kioskMode: nextKiosk });
-      await enqueueCommand(d, nextKiosk ? 'KIOSK_ON' : 'KIOSK_OFF');
-      await addLog('Command', `${d.employeeName} (${d.id})`, `${label} Kiosk Mode (Work App Lock).`);
-      showToast(`Kiosk Mode ${label.toLowerCase()} on ${d.id}.`, 'info');
-    }
-
-    async function cmdSoundAlarm(id) {
-      const d = state.devices.find(dev => dev.id === id);
-      if (!d) return;
-      state.alarmDeviceId = id;
-      await enqueueCommand(d, 'ALARM', { durationSec: 30 });
-      await addLog('Command', `${d.employeeName} (${d.id})`, 'Triggered high-volume Security Alarm on device.');
-      showToast(`Pulsing alarm triggered on ${d.employeeName}'s device!`, 'warning');
-      renderDrawer();
-      setTimeout(() => {
-        if (state.alarmDeviceId === id) {
-          state.alarmDeviceId = null;
-          if (state.selectedDeviceId === id) renderDrawer();
+    async function queueCommand(deviceId, type, payload = '') {
+      const cmd = {
+        deviceId,
+        type,
+        payload,
+        status: 'Delivered',
+        timestamp: formatNowTimestamp(),
+        actor: state.currentUser ? state.currentUser.email : 'Admin (Local)'
+      };
+      if (state.isFirestoreLive) {
+        try {
+          await addDoc(collection(db, 'mdm_commands'), { ...cmd, createdAt: serverTimestamp() });
+        } catch (e) {
+          console.warn('Could not write mdm_commands:', e.message);
         }
-      }, 4500);
+      } else {
+        state.commands.unshift({ id: 'cmd-' + Date.now(), ...cmd });
+        saveLocalState();
+      }
     }
 
-    async function cmdForceSync(id) {
-      const d = state.devices.find(dev => dev.id === id);
-      if (!d) return;
-      const updates = { lastSeen: 'Just now' };
-      if (d.status === 'Offline') updates.status = 'Online';
-      await persistDeviceUpdate(id, updates);
-      await enqueueCommand(d, 'SYNC');
-      await addLog('Command', `${d.employeeName} (${d.id})`, `Force SYNC completed. Policy "${getPolicyName(d.policyId)}" verified.`);
-      showToast(`Force Sync completed for ${d.id}.`, 'success');
+    async function issueRemoteCommand(deviceId, cmdType, customMsg = '') {
+      const dev = state.devices.find(d => d.id === deviceId);
+      if (!dev) return;
+
+      try {
+        if (cmdType === 'LOCK') {
+          await updateDeviceRecord(deviceId, { status: 'Locked', alertReason: 'Admin Remote Lock Active', lastSeen: 'Just now' });
+          await queueCommand(deviceId, 'LOCK', 'Screen locked remotely');
+          await appendAuditLog('Command', `${dev.employeeName} (${dev.id})`, 'Issued Remote Lock command.');
+          showToast(`Locked ${dev.employeeName}'s device.`, 'warning');
+        } else if (cmdType === 'UNLOCK') {
+          await updateDeviceRecord(deviceId, { status: 'Online', alertReason: '', lastSeen: 'Just now' });
+          await queueCommand(deviceId, 'UNLOCK', 'Device unlocked remotely');
+          await appendAuditLog('Command', `${dev.employeeName} (${dev.id})`, 'Unlocked device remotely.');
+          showToast(`Unlocked ${dev.employeeName}'s device.`, 'success');
+        } else if (cmdType === 'SYNC') {
+          await updateDeviceRecord(deviceId, { lastSeen: 'Just now' });
+          await queueCommand(deviceId, 'SYNC', 'Forced policy & telemetry sync');
+          await appendAuditLog('Command', `${dev.employeeName} (${dev.id})`, 'Forced telemetry & policy sync.');
+          showToast(`Sync completed for ${dev.employeeName}.`, 'info');
+        } else if (cmdType === 'ALERT') {
+          const msg = customMsg || 'Check in with DKB Anchor Operations immediately.';
+          await updateDeviceRecord(deviceId, {
+            lastAlertMessage: msg,
+            lastAlertId: 'alert-' + Date.now(),
+            lastSeen: 'Just now'
+          });
+          await queueCommand(deviceId, 'ALERT', msg);
+          await appendAuditLog('Command', `${dev.employeeName} (${dev.id})`, `Sent on-screen alert: "${msg}"`);
+          showToast(`Alert sent to ${dev.employeeName}.`, 'info');
+        }
+      } catch (err) {
+        showToast('Command failed: ' + err.message, 'error');
+      }
+      if (state.selectedDeviceId === deviceId) renderDrawer();
     }
 
-    async function cmdSendMessage(id) {
-      const d = state.devices.find(dev => dev.id === id);
+    function sendCustomAlertPrompt(deviceId) {
       const input = document.getElementById('customAlertInput');
-      const msg = input.value.trim();
-      if (!d || !msg) {
+      const msg = input ? input.value.trim() : '';
+      if (!msg) {
         showToast('Enter an alert message first.', 'warning');
         return;
       }
-      await enqueueCommand(d, 'ALERT', { message: msg });
-      await addLog('Alert', `${d.employeeName} (${d.id})`, `Pushed on-screen alert: "${msg}"`);
-      showToast(`On-screen alert delivered to ${d.employeeName}.`, 'success');
-      input.value = '';
+      issueRemoteCommand(deviceId, 'ALERT', msg);
+      if (input) input.value = '';
     }
 
-    // Wipe Confirmation Modal
-    function openWipeModal(id) {
-      const d = state.devices.find(dev => dev.id === id);
-      if (!d) return;
-      state.pendingWipeId = id;
-      document.getElementById('wipeTargetName').textContent = `${d.employeeName} (${d.id})`;
-      document.getElementById('wipeConfirmModal').classList.remove('hidden');
-      document.getElementById('wipeConfirmModal').classList.add('flex');
+    async function toggleDeviceKiosk(deviceId) {
+      const dev = state.devices.find(d => d.id === deviceId);
+      if (!dev) return;
+      const next = !dev.kioskMode;
+      try {
+        await updateDeviceRecord(deviceId, { kioskMode: next, lastSeen: 'Just now' });
+        await queueCommand(deviceId, 'KIOSK', next ? 'Enabled Kiosk Mode' : 'Disabled Kiosk Mode');
+        await appendAuditLog('Command', `${dev.employeeName} (${dev.id})`, `${next ? 'Enabled' : 'Disabled'} Kiosk Mode.`);
+        showToast(`Kiosk Mode ${next ? 'enabled' : 'disabled'} for ${dev.employeeName}.`, 'success');
+      } catch (err) {
+        showToast('Failed to toggle Kiosk Mode: ' + err.message, 'error');
+      }
+      if (state.selectedDeviceId === deviceId) renderDrawer();
+    }
+
+    async function triggerSoundAlarm(deviceId) {
+      const dev = state.devices.find(d => d.id === deviceId);
+      if (!dev) return;
+      if (activeAlarmTimers[deviceId]) clearTimeout(activeAlarmTimers[deviceId]);
+      activeAlarmTimers[deviceId] = setTimeout(() => {
+        delete activeAlarmTimers[deviceId];
+        if (state.selectedDeviceId === deviceId) renderDrawer();
+      }, 4000);
+
+      try {
+        await updateDeviceRecord(deviceId, { lastAlarmId: 'alarm-' + Date.now(), lastSeen: 'Just now' });
+        await queueCommand(deviceId, 'ALARM', 'High-volume security siren triggered');
+        await appendAuditLog('Command', `${dev.employeeName} (${dev.id})`, 'Triggered high-volume remote security alarm.');
+        showToast(`Sounding alarm on ${dev.employeeName}'s device!`, 'warning');
+      } catch (err) {
+        showToast('Alarm command failed: ' + err.message, 'error');
+      }
+      if (state.selectedDeviceId === deviceId) renderDrawer();
+    }
+
+    // =====================================================================
+    // WIPE & DELETE MODALS
+    // =====================================================================
+    function openWipeModal(deviceId) {
+      const dev = state.devices.find(d => d.id === deviceId);
+      if (!dev) return;
+      state.pendingWipeDeviceId = deviceId;
+      document.getElementById('wipeTargetName').textContent = `${dev.employeeName} (${dev.id})`;
+      const m = document.getElementById('wipeConfirmModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
     }
 
     function closeWipeModal() {
-      state.pendingWipeId = null;
-      document.getElementById('wipeConfirmModal').classList.add('hidden');
-      document.getElementById('wipeConfirmModal').classList.remove('flex');
+      state.pendingWipeDeviceId = null;
+      const m = document.getElementById('wipeConfirmModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
     }
 
     async function confirmExecuteWipe() {
-      const id = state.pendingWipeId;
-      const d = state.devices.find(dev => dev.id === id);
-      if (!d) return;
-      await enqueueCommand(d, 'WIPE', { factoryReset: true });
-      if (state.useFirestore) {
-        try {
-          await deleteDoc(doc(db, 'mdm_devices', id));
-        } catch (err) {
-          console.warn('Firestore delete error:', err);
-        }
-      } else {
-        state.devices = state.devices.filter(dev => dev.id !== id);
-        saveLocalState();
-      }
-      await addLog('Command', `${d.employeeName} (${d.id})`, 'REMOTE WIPE executed. Handset factory reset & unenrolled.');
+      const deviceId = state.pendingWipeDeviceId;
+      const dev = state.devices.find(d => d.id === deviceId);
       closeWipeModal();
-      closeDeviceDrawer();
-      renderAll();
-      showToast(`Remote Wipe executed for ${d.employeeName} (${d.id}).`, 'error');
+      if (!dev) return;
+
+      try {
+        await queueCommand(deviceId, 'WIPE', 'Factory reset & corporate wipe issued');
+        if (state.isFirestoreLive) {
+          await deleteDoc(doc(db, 'mdm_devices', deviceId));
+        } else {
+          state.devices = state.devices.filter(d => d.id !== deviceId);
+          saveLocalState();
+        }
+        await appendAuditLog('Command', `${dev.employeeName} (${dev.id})`, 'Executed permanent Remote Wipe and unenrolled handset.');
+        if (state.selectedDeviceId === deviceId) closeDeviceDrawer();
+        renderAll();
+        showToast(`Remote Wipe issued to ${dev.employeeName} (${dev.id}).`, 'error');
+      } catch (err) {
+        showToast('Remote wipe failed: ' + err.message, 'error');
+      }
     }
 
-    // Delete Device Confirmation Modal
-    function openDeleteModal(id) {
-      const d = state.devices.find(dev => dev.id === id);
-      if (!d) return;
-      state.pendingDeleteId = id;
-      document.getElementById('deleteTargetName').textContent = `${d.employeeName} (${d.id})`;
-      document.getElementById('deleteDeviceModal').classList.remove('hidden');
-      document.getElementById('deleteDeviceModal').classList.add('flex');
+    function openDeleteModal(deviceId) {
+      const dev = state.devices.find(d => d.id === deviceId);
+      if (!dev) return;
+      state.pendingDeleteDeviceId = deviceId;
+      document.getElementById('deleteTargetName').textContent = `${dev.employeeName} (${dev.id})`;
+      const m = document.getElementById('deleteDeviceModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
     }
 
     function closeDeleteModal() {
-      state.pendingDeleteId = null;
-      document.getElementById('deleteDeviceModal').classList.add('hidden');
-      document.getElementById('deleteDeviceModal').classList.remove('flex');
+      state.pendingDeleteDeviceId = null;
+      const m = document.getElementById('deleteDeviceModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
     }
 
     async function confirmDeleteDevice() {
-      const id = state.pendingDeleteId;
-      const d = state.devices.find(dev => dev.id === id);
-      if (!d) return;
-
-      if (state.useFirestore) {
-        try {
-          await deleteDoc(doc(db, 'mdm_devices', id));
-        } catch (err) {
-          console.warn('Firestore delete error:', err);
-          showToast(`Delete failed (${err.code}). Check your Firestore role permissions.`, 'error');
-          closeDeleteModal();
-          return;
-        }
-      } else {
-        state.devices = state.devices.filter(dev => dev.id !== id);
-        saveLocalState();
-      }
-
-      if (state.selectedMapDeviceId === id) {
-        state.selectedMapDeviceId = state.devices[0]?.id || null;
-      }
-      await addLog('Enrollment', `${d.employeeName} (${d.id})`, 'Device deleted / unenrolled from DKB Anchor fleet.');
+      const deviceId = state.pendingDeleteDeviceId;
+      const dev = state.devices.find(d => d.id === deviceId);
       closeDeleteModal();
-      if (state.selectedDeviceId === id) closeDeviceDrawer();
-      renderAll();
-      showToast(`Deleted ${d.employeeName} (${d.id}) from fleet.`, 'info');
+      if (!dev) return;
+
+      try {
+        if (state.isFirestoreLive) {
+          await deleteDoc(doc(db, 'mdm_devices', deviceId));
+        } else {
+          state.devices = state.devices.filter(d => d.id !== deviceId);
+          saveLocalState();
+        }
+        await appendAuditLog('Enrollment', `${dev.employeeName} (${dev.id})`, 'Removed / unenrolled device from DKB Anchor fleet.');
+        if (state.selectedDeviceId === deviceId) closeDeviceDrawer();
+        renderAll();
+        showToast(`Deleted ${dev.employeeName} (${dev.id}) from fleet.`, 'success');
+      } catch (err) {
+        showToast('Delete failed: ' + err.message, 'error');
+      }
     }
 
     // =====================================================================
-    // RENDER: POLICY MANAGER
+    // RENDER: POLICY MANAGER & LIVE AMAPI JSON
     // =====================================================================
     function renderPolicies() {
-      const listContainer = document.getElementById('policyListContainer');
-      listContainer.innerHTML = state.policies.map(p => {
-        const isSelected = p.id === state.selectedPolicyId;
-        const count = state.devices.filter(d => d.policyId === p.id).length;
+      const listEl = document.getElementById('policyListContainer');
+      const assignSelect = document.getElementById('assignPolicyDeviceSelect');
+      if (!listEl) return;
+
+      if (!state.policies.some(p => p.id === state.selectedPolicyId) && state.policies.length) {
+        state.selectedPolicyId = state.policies[0].id;
+      }
+
+      listEl.innerHTML = state.policies.map(pol => {
+        const active = pol.id === state.selectedPolicyId;
+        const count = state.devices.filter(d => d.policyId === pol.id).length;
         return `
-          <button onclick="selectPolicy('${p.id}')" class="w-full text-left p-3.5 rounded-xl border transition ${
-            isSelected ? 'bg-navy-950 text-white border-navy-950 shadow-md' : 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200'
-          }">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-sm ${isSelected ? 'text-gold-400' : 'text-navy-950'}">${p.name}</span>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isSelected ? 'bg-navy-800 text-white' : 'bg-white text-slate-500 border border-slate-200'}">${count}</span>
+          <button onclick="selectPolicy('${escapeHtml(pol.id)}')" class="w-full text-left p-3.5 rounded-xl border transition ${active ? 'bg-navy-950 text-white border-navy-950 shadow-md' : 'bg-slate-50 hover:bg-slate-100 text-navy-950 border-slate-200'}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-sm">${escapeHtml(pol.name)}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${active ? 'bg-gold-500 text-navy-950' : 'bg-white text-slate-600 border border-slate-200'}">${count}</span>
             </div>
-            <p class="text-xs mt-1 line-clamp-2 ${isSelected ? 'text-slate-300' : 'text-slate-500'}">${p.description}</p>
+            <p class="text-[11px] mt-1 ${active ? 'text-slate-300' : 'text-slate-500'} line-clamp-2">${escapeHtml(pol.description || '')}</p>
           </button>
         `;
       }).join('');
 
-      document.getElementById('assignPolicyDeviceSelect').innerHTML = state.devices.map(d =>
-        `<option value="${d.id}">${d.employeeName} (${d.id} • ${d.site})</option>`
-      ).join('');
+      if (assignSelect) {
+        assignSelect.innerHTML = state.devices.length
+          ? state.devices.map(d => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.employeeName)} (${escapeHtml(d.id)}) — ${escapeHtml(d.site)}</option>`).join('')
+          : `<option value="">No enrolled devices</option>`;
+      }
 
-      const activePol = state.policies.find(p => p.id === state.selectedPolicyId) || state.policies[0];
-      if (!activePol) return;
+      const pol = state.policies.find(p => p.id === state.selectedPolicyId);
+      if (!pol) return;
 
-      const assignedCount = state.devices.filter(d => d.policyId === activePol.id).length;
-      document.getElementById('selectedPolicyName').textContent = activePol.name;
-      document.getElementById('selectedPolicyDesc').textContent = activePol.description;
-      document.getElementById('selectedPolicyCountBadge').textContent = `${assignedCount} Device${assignedCount === 1 ? '' : 's'} Assigned`;
+      document.getElementById('selectedPolicyName').textContent = pol.name;
+      document.getElementById('selectedPolicyDesc').textContent = pol.description || '';
+      const assignedCount = state.devices.filter(d => d.policyId === pol.id).length;
+      document.getElementById('selectedPolicyCountBadge').textContent = `${assignedCount} Device${assignedCount === 1 ? '' : 's'}`;
 
-      document.getElementById('policyTogglesGrid').innerHTML = RESTRICTION_META.map(r => {
-        const checked = !!activePol.restrictions[r.key];
-        return `
-          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 flex items-start justify-between gap-3">
-            <div>
-              <p class="text-xs font-bold text-navy-950">${r.label}</p>
-              <p class="text-[11px] text-slate-500 mt-0.5">${r.desc}</p>
+      const togglesGrid = document.getElementById('policyTogglesGrid');
+      if (togglesGrid) {
+        const res = pol.restrictions || {};
+        togglesGrid.innerHTML = RESTRICTION_META.map(item => {
+          const on = !!res[item.key];
+          return `
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-xs font-bold text-navy-950">${item.label}</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">${item.desc}</p>
+              </div>
+              <button onclick="togglePolicyRestriction('${item.key}')" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${on ? 'bg-navy-950' : 'bg-slate-300'}" role="switch" aria-checked="${on}">
+                <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full ${on ? 'translate-x-5 bg-gold-500' : 'translate-x-0 bg-white'} shadow transition"></span>
+              </button>
             </div>
-            <button type="button" onclick="togglePolicyRestriction('${activePol.id}', '${r.key}')" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${checked ? 'bg-navy-950' : 'bg-slate-300'}">
-              <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full shadow transition duration-200 ${checked ? 'translate-x-5 bg-gold-500' : 'translate-x-0 bg-white'}"></span>
-            </button>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
+      }
 
-      const amapiObj = {
-        name: `enterprises/dkb-anchor-security/policies/${activePol.id}`,
-        version: "2026.12",
-        cameraDisabled: !!activePol.restrictions.disableCamera,
-        installAppsDisabled: !!activePol.restrictions.blockPlayStore,
-        factoryResetDisabled: !!activePol.restrictions.disableFactoryReset,
-        debuggingFeaturesAllowed: !activePol.restrictions.disableUsbDebug,
-        tetheringConfigDisabled: !!activePol.restrictions.blockHotspot,
-        screenCaptureDisabled: !!activePol.restrictions.disableScreenCapture,
-        uninstallAppsDisabled: !!activePol.restrictions.blockUninstallApps,
-        applications: [
-          { packageName: "com.dkbanchor.guardpatrol", installType: activePol.kioskDefault ? "KIOSK" : "FORCE_INSTALLED" },
-          { packageName: "com.dkbanchor.mdm", installType: "FORCE_INSTALLED" }
-        ]
+      // Live AMAPI JSON
+      const r = pol.restrictions || {};
+      const amapiPayload = {
+        name: `enterprises/dkb-anchor-security/policies/${pol.id}`,
+        version: '1.0',
+        cameraDisabled: !!r.disableCamera,
+        factoryResetDisabled: !!r.disableFactoryReset,
+        debuggingFeaturesAllowed: !r.disableUsbDebug,
+        tetheringConfigDisabled: !!r.blockHotspot,
+        screenCaptureDisabled: !!r.disableScreenCapture,
+        uninstallAppsDisabled: !!r.blockUninstallApps,
+        playStoreMode: r.blockPlayStore ? 'WHITELIST' : 'BLACKLIST',
+        kioskCustomLauncherEnabled: !!pol.kioskDefault,
+        locationMode: 'HIGH_ACCURACY'
       };
-      document.getElementById('amapiJsonPreview').textContent = JSON.stringify(amapiObj, null, 2);
+      const jsonEl = document.getElementById('amapiJsonPreview');
+      if (jsonEl) jsonEl.textContent = JSON.stringify(amapiPayload, null, 2);
     }
 
-    function selectPolicy(id) { state.selectedPolicyId = id; renderPolicies(); }
+    function selectPolicy(policyId) {
+      state.selectedPolicyId = policyId;
+      renderPolicies();
+    }
 
-    async function togglePolicyRestriction(policyId, key) {
-      const pol = state.policies.find(p => p.id === policyId);
+    async function togglePolicyRestriction(key) {
+      const pol = state.policies.find(p => p.id === state.selectedPolicyId);
       if (!pol) return;
-      const newVal = !pol.restrictions[key];
-      const updatedRestrictions = { ...pol.restrictions, [key]: newVal };
-      const meta = RESTRICTION_META.find(m => m.key === key);
+      const nextVal = !(pol.restrictions && pol.restrictions[key]);
+      const updatedRestrictions = { ...(pol.restrictions || {}), [key]: nextVal };
 
-      if (state.useFirestore) {
-        try {
-          await setDoc(doc(db, 'mdm_policies', policyId), { ...pol, restrictions: updatedRestrictions }, { merge: true });
-        } catch (err) {
-          console.warn('Policy update failed:', err);
+      try {
+        if (state.isFirestoreLive) {
+          await setDoc(doc(db, 'mdm_policies', pol.id), { ...pol, restrictions: updatedRestrictions }, { merge: true });
+        } else {
+          pol.restrictions = updatedRestrictions;
+          saveLocalState();
+          renderPolicies();
         }
-      } else {
-        pol.restrictions = updatedRestrictions;
-        saveLocalState();
-        renderPolicies();
+        await appendAuditLog('Policy', pol.name, `${nextVal ? 'Enabled' : 'Disabled'} restriction: ${key}.`);
+        showToast(`Updated ${pol.name} policy.`, 'success');
+      } catch (err) {
+        showToast('Policy update failed: ' + err.message, 'error');
       }
-      await addLog('Policy', pol.name, `${newVal ? 'Enabled' : 'Disabled'} "${meta.label}".`);
-      showToast(`Updated "${meta.label}" in ${pol.name}.`, 'info');
     }
 
     async function assignCurrentPolicyToDevice() {
-      const devId = document.getElementById('assignPolicyDeviceSelect').value;
-      const dev = state.devices.find(d => d.id === devId);
+      const deviceId = document.getElementById('assignPolicyDeviceSelect')?.value;
       const pol = state.policies.find(p => p.id === state.selectedPolicyId);
-      if (!dev || !pol) return;
-      await persistDeviceUpdate(devId, {
-        policyId: pol.id,
-        kioskMode: !!pol.kioskDefault
-      });
-      await addLog('Policy', `${dev.employeeName} (${dev.id})`, `Assigned policy "${pol.name}".`);
-      showToast(`Pushed "${pol.name}" to ${dev.employeeName}.`, 'success');
-    }
-
-    function copyTextFallback(text, successMsg) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast(successMsg, 'success');
-      } catch (e) {
-        showToast('Unable to copy to clipboard.', 'error');
+      const dev = state.devices.find(d => d.id === deviceId);
+      if (!dev || !pol) {
+        showToast('Select a valid device first.', 'warning');
+        return;
       }
-      document.body.removeChild(ta);
+      try {
+        await updateDeviceRecord(deviceId, { policyId: pol.id, kioskMode: !!pol.kioskDefault });
+        await appendAuditLog('Policy', `${dev.employeeName} (${dev.id})`, `Assigned security policy "${pol.name}".`);
+        showToast(`Pushed "${pol.name}" to ${dev.employeeName}.`, 'success');
+      } catch (err) {
+        showToast('Policy assignment failed: ' + err.message, 'error');
+      }
     }
 
     function copyPolicyJson() {
-      copyTextFallback(document.getElementById('amapiJsonPreview').textContent, 'AMAPI Policy JSON copied!');
+      const text = document.getElementById('amapiJsonPreview')?.textContent || '';
+      copyTextToClipboard(text, 'AMAPI JSON copied to clipboard!');
     }
 
     function openNewPolicyModal() {
-      document.getElementById('newPolicyModal').classList.remove('hidden');
-      document.getElementById('newPolicyModal').classList.add('flex');
+      const m = document.getElementById('newPolicyModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
     }
+
     function closeNewPolicyModal() {
-      document.getElementById('newPolicyModal').classList.add('hidden');
-      document.getElementById('newPolicyModal').classList.remove('flex');
+      const m = document.getElementById('newPolicyModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
     }
+
     async function handleCreatePolicy(e) {
       e.preventDefault();
       const name = document.getElementById('newPolicyNameInput').value.trim();
-      const desc = document.getElementById('newPolicyDescInput').value.trim();
+      const description = document.getElementById('newPolicyDescInput').value.trim();
       if (!name) return;
+
+      const id = 'pol-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') + '-' + Math.floor(100 + Math.random() * 900);
       const newPol = {
-        id: 'pol-' + Date.now(),
+        id,
         name,
-        description: desc,
+        description,
         kioskDefault: false,
         restrictions: {
           disableCamera: false,
@@ -2846,173 +2477,191 @@
           blockUninstallApps: true
         }
       };
-      if (state.useFirestore) {
-        try {
-          await setDoc(doc(db, 'mdm_policies', newPol.id), newPol);
-        } catch (err) {
-          console.warn('Policy create failed:', err);
+
+      try {
+        if (state.isFirestoreLive) {
+          await setDoc(doc(db, 'mdm_policies', id), newPol);
+        } else {
+          state.policies.push(newPol);
+          saveLocalState();
         }
-      } else {
-        state.policies.push(newPol);
-        saveLocalState();
-        renderPolicies();
+        state.selectedPolicyId = id;
+        await appendAuditLog('Policy', name, 'Created new MDM security policy.');
+        closeNewPolicyModal();
+        e.target.reset();
+        renderAll();
+        showToast(`Created policy "${name}".`, 'success');
+      } catch (err) {
+        showToast('Could not create policy: ' + err.message, 'error');
       }
-      state.selectedPolicyId = newPol.id;
-      await addLog('Policy', name, 'Created new DKB Anchor MDM security policy.');
-      closeNewPolicyModal();
-      e.target.reset();
-      showToast(`Policy "${name}" created.`, 'success');
     }
 
     // =====================================================================
     // RENDER: LIVE MAP & GEOFENCING
     // =====================================================================
     function renderMap() {
-      const simBtn = document.getElementById('simBreachBtn');
-      simBtn.textContent = state.breachSimulated ? '✓ Resolve Simulated Breach' : '⚡ Simulate Geofence Breach';
+      const pinsContainer = document.getElementById('mapPinsContainer');
+      const inspector = document.getElementById('mapInspectorCard');
+      if (!pinsContainer || !inspector) return;
 
-      const container = document.getElementById('mapPinsContainer');
-      container.innerHTML = state.devices.map(d => {
-        const isSelected = d.id === state.selectedMapDeviceId;
-        let pinColor = 'bg-emerald-400';
-        if (d.status === 'Alert' || !d.inZone) pinColor = 'bg-rose-500';
-        else if (d.status === 'Offline') pinColor = 'bg-slate-400';
-        else if (d.kioskMode) pinColor = 'bg-gold-500';
-
+      pinsContainer.innerHTML = state.devices.map(d => {
         const pos = d.mapPos || { x: 50, y: 50 };
+        const isAlert = d.status === 'Alert' || d.inZone === false;
+        const isOffline = d.status === 'Offline';
+        const pinColor = isAlert ? 'bg-rose-500 ring-rose-400/50'
+          : isOffline ? 'bg-slate-400 ring-slate-300/40'
+          : d.kioskMode ? 'bg-gold-500 ring-gold-400/50'
+          : 'bg-emerald-400 ring-emerald-300/50';
+        const selected = state.selectedMapDeviceId === d.id;
+
         return `
-          <button onclick="selectMapDevice('${d.id}')" style="left: ${pos.x}%; top: ${pos.y}%;" class="absolute -translate-x-1/2 -translate-y-1/2 group focus:outline-none z-10">
-            ${(!d.inZone || d.status === 'Alert' || isSelected) ? `<span class="absolute inset-0 rounded-full ${pinColor} opacity-60 animate-ping-slow"></span>` : ''}
-            <span class="relative flex items-center justify-center w-7 h-7 rounded-full ${pinColor} border-2 ${isSelected ? 'border-white scale-125 shadow-lg' : 'border-navy-950'} text-navy-950 font-extrabold text-[10px] transition-transform">
-              ${(d.employeeName || 'DK').split(' ').map(n => n[0]).join('').substring(0, 2)}
+          <button onclick="selectMapPin('${escapeHtml(d.id)}')" style="left:${pos.x}%; top:${pos.y}%;" class="absolute -translate-x-1/2 -translate-y-1/2 group focus:outline-none z-10">
+            ${isAlert ? '<span class="absolute inset-0 rounded-full bg-rose-500 animate-ping-slow"></span>' : ''}
+            <span class="relative flex items-center justify-center w-5 h-5 rounded-full ${pinColor} ring-4 ${selected ? 'scale-125 ring-white' : ''} shadow-lg transition">
+              <span class="w-1.5 h-1.5 rounded-full bg-navy-950"></span>
             </span>
-            <span class="absolute left-1/2 -translate-x-1/2 top-8 whitespace-nowrap bg-navy-950/95 text-white text-[10px] font-bold px-2 py-0.5 rounded border border-navy-700 opacity-0 group-hover:opacity-100 ${isSelected ? 'opacity-100' : ''} transition pointer-events-none">
-              ${d.employeeName} (${d.id})
+            <span class="hidden sm:block absolute left-1/2 -translate-x-1/2 top-6 whitespace-nowrap bg-navy-950/95 text-white text-[10px] font-bold px-2 py-0.5 rounded border border-navy-700 shadow">
+              ${escapeHtml(d.employeeName.split(' ')[0])}
             </span>
           </button>
         `;
       }).join('');
 
-      const selected = state.devices.find(d => d.id === state.selectedMapDeviceId) || state.devices[0];
-      const inspector = document.getElementById('mapInspectorCard');
-      if (!selected) {
-        inspector.innerHTML = `<p class="text-sm text-slate-500">No devices available.</p>`;
+      const sel = state.devices.find(d => d.id === state.selectedMapDeviceId) || state.devices[0];
+      if (!sel) {
+        inspector.innerHTML = `<p class="text-xs text-slate-500">No devices plotted on map.</p>`;
         return;
       }
-
+      state.selectedMapDeviceId = sel.id;
+      const coords = sel.coords || { lat: 5.6037, lng: -0.1870 };
       inspector.innerHTML = `
-        <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
+        <div class="flex items-start justify-between gap-2 mb-3">
           <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-gold-600">Selected Handset Pin</span>
-            <h4 class="font-extrabold text-navy-950 text-base mt-0.5">${selected.employeeName}</h4>
-            <p class="text-xs text-slate-500">${selected.role} • ${selected.site}</p>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-gold-600">Selected Guard Pin</span>
+            <h4 class="font-extrabold text-navy-950 text-base">${escapeHtml(sel.employeeName)}</h4>
+            <p class="text-xs text-slate-500">${escapeHtml(sel.id)} • ${escapeHtml(sel.role || 'Guard')}</p>
           </div>
-          ${getStatusBadge(selected.status)}
+          ${getStatusBadgeHtml(sel.status)}
         </div>
-        <div class="py-4 space-y-2.5 text-xs">
-          <div class="flex justify-between"><span class="text-slate-500">Zone Status</span><span class="font-bold ${selected.inZone ? 'text-emerald-600' : 'text-rose-600'}">${selected.inZone ? '✓ Inside Assigned Zone' : '⚠ Out of Geofence'}</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">Device ID</span><span class="font-mono font-bold text-navy-950">${selected.id}</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">Battery</span><span class="font-bold ${selected.battery <= 20 ? 'text-rose-600' : 'text-navy-950'}">${selected.battery}%</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">GPS Coords</span><span class="font-mono font-semibold text-navy-950">${selected.coords.lat.toFixed(4)}, ${selected.coords.lng.toFixed(4)}</span></div>
-          ${selected.alertReason ? `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-semibold mt-2">⚠ ${selected.alertReason}</div>` : ''}
+        <div class="space-y-2 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 mb-4">
+          <div class="flex justify-between"><span class="text-slate-500">Duty Post</span><span class="font-bold text-navy-950">${escapeHtml(sel.site)}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">GPS Coordinates</span><span class="font-mono text-navy-950">${coords.lat}, ${coords.lng}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Perimeter</span><span class="font-bold ${sel.inZone === false ? 'text-rose-600' : 'text-emerald-600'}">${sel.inZone === false ? 'Breach Detected' : 'Inside Geofence'}</span></div>
         </div>
-        <div class="grid grid-cols-2 gap-2 pt-2">
-          <button onclick="openDeviceDrawer('${selected.id}')" class="py-2 px-3 rounded-xl text-xs font-bold bg-navy-950 hover:bg-navy-900 text-gold-400 transition">
-            Inspect Device
-          </button>
-          <button onclick="cmdToggleLock('${selected.id}')" class="py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-navy-950 transition">
-            ${selected.status === 'Locked' ? 'Quick Unlock' : 'Quick Lock'}
-          </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="openDeviceDrawer('${escapeHtml(sel.id)}')" class="bg-navy-950 hover:bg-navy-900 text-gold-400 text-xs font-bold py-2.5 rounded-xl transition">Open Controls</button>
+          <button onclick="issueRemoteCommand('${escapeHtml(sel.id)}', 'LOCK')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold py-2.5 rounded-xl transition">Quick Lock</button>
         </div>
       `;
     }
 
-    function selectMapDevice(id) { state.selectedMapDeviceId = id; renderMap(); }
+    function selectMapPin(deviceId) {
+      state.selectedMapDeviceId = deviceId;
+      renderMap();
+    }
 
     async function toggleSimulateBreach() {
-      const target = state.devices.find(d => d.id === 'DKB-003') || state.devices[0];
+      const target = state.devices[0];
       if (!target) return;
-      state.breachSimulated = !state.breachSimulated;
-      if (state.breachSimulated) {
-        state.selectedMapDeviceId = target.id;
-        await persistDeviceUpdate(target.id, {
-          inZone: false,
+      state.simBreachActive = !state.simBreachActive;
+      const btn = document.getElementById('simBreachBtn');
+      if (state.simBreachActive) {
+        if (btn) btn.textContent = '✓ Clear Simulated Breach';
+        await updateDeviceRecord(target.id, {
           status: 'Alert',
-          alertReason: 'SIMULATED BREACH: Left BelRose Place (550m)',
-          mapPos: { x: 46, y: 82 }
+          inZone: false,
+          alertReason: 'Simulated Geofence Breach (Outside Post)',
+          mapPos: { x: 46, y: 48 }
         });
-        await addLog('Alert', `${target.employeeName} (${target.id})`, 'Simulated Geofence Breach outside BelRose Place.', 'System');
-        showToast(`Geofence Breach Alert: ${target.employeeName} exited BelRose Place!`, 'error');
+        await appendAuditLog('Alert', `${target.employeeName} (${target.id})`, 'Simulated geofence breach triggered from Command Center.');
+        showToast(`Geofence breach simulated on ${target.employeeName}!`, 'error');
       } else {
-        await persistDeviceUpdate(target.id, {
-          inZone: true,
+        if (btn) btn.textContent = '⚡ Simulate Geofence Breach';
+        const anchor = getMapAnchorForSite(target.site);
+        await updateDeviceRecord(target.id, {
           status: 'Online',
+          inZone: true,
           alertReason: '',
-          mapPos: { x: 27, y: 73 }
+          mapPos: anchor.mapPos
         });
-        await addLog('Alert', `${target.employeeName} (${target.id})`, 'Device returned inside BelRose Place perimeter.', 'System');
-        showToast(`${target.employeeName} returned inside geofence.`, 'success');
+        showToast('Simulated geofence breach cleared.', 'success');
       }
+      renderAll();
     }
 
     // =====================================================================
     // RENDER: AUDIT LOGS & CSV EXPORT
     // =====================================================================
     function renderLogs() {
-      const filters = ['All', 'Command', 'Alert', 'Policy', 'Enrollment'];
-      document.getElementById('logFilterPills').innerHTML = filters.map(f => {
-        const active = state.logFilter === f;
-        return `<button onclick="setLogFilter('${f}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
-          active ? 'bg-navy-950 text-gold-400' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-        }">${f}</button>`;
-      }).join('');
+      const countBadge = document.getElementById('sidebarLogCount');
+      if (countBadge) countBadge.textContent = state.logs.length;
 
-      const q = state.logSearch.toLowerCase();
+      const pillsEl = document.getElementById('logFilterPills');
+      if (pillsEl) {
+        const filters = ['All', 'Command', 'Policy', 'Enrollment', 'Alert'];
+        pillsEl.innerHTML = filters.map(f => {
+          const active = state.logFilter === f;
+          return `<button onclick="setLogFilter('${f}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${active ? 'bg-navy-950 text-gold-400' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${f}</button>`;
+        }).join('');
+      }
+
+      const tbody = document.getElementById('auditLogsBody');
+      if (!tbody) return;
+
+      const q = state.logSearch.trim().toLowerCase();
       const filtered = state.logs.filter(l => {
-        const matchesCat = state.logFilter === 'All' || l.actionType === state.logFilter;
-        const matchesQ = !q ||
+        const matchType = state.logFilter === 'All' || l.actionType === state.logFilter;
+        const matchSearch = !q ||
           (l.target || '').toLowerCase().includes(q) ||
           (l.details || '').toLowerCase().includes(q) ||
-          (l.actionType || '').toLowerCase().includes(q);
-        return matchesCat && matchesQ;
+          (l.actor || '').toLowerCase().includes(q);
+        return matchType && matchSearch;
       });
 
-      const badge = {
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-xs text-slate-400">No audit log entries match your filter.</td></tr>`;
+        return;
+      }
+
+      const badgeMap = {
         Command: 'bg-navy-950/10 text-navy-950',
         Policy: 'bg-gold-500/20 text-navy-950',
-        Alert: 'bg-rose-100 text-rose-700',
-        Enrollment: 'bg-emerald-100 text-emerald-700'
+        Enrollment: 'bg-emerald-50 text-emerald-700',
+        Alert: 'bg-rose-50 text-rose-700',
+        System: 'bg-slate-100 text-slate-700'
       };
 
-      document.getElementById('auditLogsBody').innerHTML = filtered.map(l => `
+      tbody.innerHTML = filtered.map(l => `
         <tr class="hover:bg-slate-50/80">
-          <td class="py-3.5 px-5 font-mono text-xs text-slate-500 whitespace-nowrap">${l.timestamp}</td>
-          <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${badge[l.actionType] || 'bg-slate-100 text-slate-700'}">${l.actionType}</span></td>
-          <td class="py-3.5 px-4 font-bold text-navy-950 text-xs">${l.target}</td>
-          <td class="py-3.5 px-4 text-xs text-slate-600">${l.details}</td>
-          <td class="py-3.5 px-5 text-right text-xs font-semibold text-slate-500">${l.actor}</td>
+          <td class="py-3 px-5 font-mono text-xs text-slate-500 whitespace-nowrap">${escapeHtml(l.timestamp || '')}</td>
+          <td class="py-3 px-4"><span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${badgeMap[l.actionType] || badgeMap.System}">${escapeHtml(l.actionType || 'Event')}</span></td>
+          <td class="py-3 px-4 font-bold text-navy-950 text-xs">${escapeHtml(l.target || '')}</td>
+          <td class="py-3 px-4 text-xs text-slate-600">${escapeHtml(l.details || '')}</td>
+          <td class="py-3 px-5 text-right text-xs text-slate-500">${escapeHtml(l.actor || 'Admin')}</td>
         </tr>
       `).join('');
     }
 
-    function setLogFilter(f) { state.logFilter = f; renderLogs(); }
-    function handleLogSearch(val) { state.logSearch = val; renderLogs(); }
+    function handleLogSearch(val) {
+      state.logSearch = val;
+      renderLogs();
+    }
+
+    function setLogFilter(filter) {
+      state.logFilter = filter;
+      renderLogs();
+    }
 
     function exportLogsCsv() {
       const headers = ['Timestamp', 'Action Type', 'Target', 'Details', 'Actor'];
-      const rows = state.logs.map(l => [
-        l.timestamp,
-        l.actionType,
-        `"${(l.target || '').replace(/"/g, '""')}"`,
-        `"${(l.details || '').replace(/"/g, '""')}"`,
-        l.actor
-      ].join(','));
-      const csvContent = [headers.join(','), ...rows].join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const rows = state.logs.map(l => [l.timestamp, l.actionType, l.target, l.details, l.actor]
+        .map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `dkb_anchor_audit_logs_${new Date().toISOString().slice(0,10)}.csv`;
+      a.download = `dkb_anchor_mdm_audit_logs_${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -3021,8 +2670,195 @@
     }
 
     // =====================================================================
-    // MANUAL DEVICE ENROLLMENT SUBMIT
+    // DEVICE ENROLLMENT MODAL (QR PROVISIONING + MANUAL QUICK ADD)
     // =====================================================================
+    function generateTokenString() {
+      const a = Math.floor(100 + Math.random() * 900);
+      const b = Math.floor(100 + Math.random() * 900);
+      return `DKB-${a}-${b}`;
+    }
+
+    function openEnrollModal() {
+      populateRoleAndDutyPostSelects();
+      const policyOptions = state.policies.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('');
+      const qrPol = document.getElementById('qrPolicySelect');
+      const manPol = document.getElementById('enrollPolicy');
+      if (qrPol) qrPol.innerHTML = policyOptions;
+      if (manPol) manPol.innerHTML = policyOptions;
+
+      const baseInput = document.getElementById('qrBaseUrlInput');
+      if (baseInput && !baseInput.value) {
+        const cleanUrl = window.location.href.split('?')[0].split('#')[0];
+        baseInput.value = cleanUrl.startsWith('http') ? cleanUrl : 'https://dkb-anchor-management-system.web.app/mdm_dashboard.html';
+      }
+
+      const m = document.getElementById('enrollModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      switchEnrollTab('qr');
+      regenerateToken();
+    }
+
+    function closeEnrollModal() {
+      const m = document.getElementById('enrollModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function switchEnrollTab(tab) {
+      const qrTab = document.getElementById('enrollTabQr');
+      const manTab = document.getElementById('enrollTabManual');
+      const qrBtn = document.getElementById('tabBtnQr');
+      const manBtn = document.getElementById('tabBtnManual');
+
+      if (tab === 'qr') {
+        qrTab.classList.remove('hidden');
+        manTab.classList.add('hidden');
+        qrBtn.className = 'px-4 py-2.5 text-xs font-extrabold rounded-t-xl border-b-2 border-navy-950 text-navy-950 bg-white transition';
+        manBtn.className = 'px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-navy-950 transition';
+      } else {
+        manTab.classList.remove('hidden');
+        qrTab.classList.add('hidden');
+        manBtn.className = 'px-4 py-2.5 text-xs font-extrabold rounded-t-xl border-b-2 border-navy-950 text-navy-950 bg-white transition';
+        qrBtn.className = 'px-4 py-2.5 text-xs font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-navy-950 transition';
+      }
+    }
+
+    function setQrMode(mode) {
+      state.qrMode = mode;
+      const webBtn = document.getElementById('qrModeWebBtn');
+      const amapiBtn = document.getElementById('qrModeAmapiBtn');
+      const desc = document.getElementById('qrModeDesc');
+      const urlWrap = document.getElementById('qrBaseUrlWrapper');
+
+      if (mode === 'web') {
+        webBtn.className = 'flex-1 py-2 text-xs font-extrabold rounded-lg bg-navy-950 text-gold-400 shadow-sm transition';
+        amapiBtn.className = 'flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-navy-950 transition';
+        if (desc) desc.textContent = 'Scan with any employee smartphone camera to open the DKB Anchor self-enrollment & live guard agent page.';
+        if (urlWrap) urlWrap.classList.remove('hidden');
+      } else {
+        amapiBtn.className = 'flex-1 py-2 text-xs font-extrabold rounded-lg bg-navy-950 text-gold-400 shadow-sm transition';
+        webBtn.className = 'flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-navy-950 transition';
+        if (desc) desc.textContent = 'Tap the Android Welcome screen 6 times on a factory-reset device to scan this Android Enterprise Zero-Touch JSON.';
+        if (urlWrap) urlWrap.classList.add('hidden');
+      }
+      renderEnrollQrCode();
+    }
+
+    function buildEnrollUrl() {
+      const base = (document.getElementById('qrBaseUrlInput')?.value || '').trim() || window.location.href.split('?')[0];
+      const site = document.getElementById('qrSiteSelect')?.value || getDutyPostsList()[0] || 'East Legon HQ';
+      const policyId = document.getElementById('qrPolicySelect')?.value || (state.policies[0]?.id || 'pol-guard-kiosk');
+      const params = new URLSearchParams({
+        enroll: '1',
+        token: state.activeEnrollToken,
+        site,
+        policy: policyId
+      });
+      return `${base}?${params.toString()}`;
+    }
+
+    function renderEnrollQrCode() {
+      const container = document.getElementById('qrCodeCanvas');
+      const display = document.getElementById('enrollTokenDisplay');
+      if (display) display.textContent = state.activeEnrollToken;
+      if (!container) return;
+
+      container.innerHTML = '';
+      const site = document.getElementById('qrSiteSelect')?.value || getDutyPostsList()[0] || 'East Legon HQ';
+      const policyId = document.getElementById('qrPolicySelect')?.value || (state.policies[0]?.id || 'pol-guard-kiosk');
+
+      const qrData = state.qrMode === 'web'
+        ? buildEnrollUrl()
+        : JSON.stringify({
+            'android.app.extra.PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME': 'com.google.android.apps.work.clouddpc/.receivers.CloudDeviceAdminReceiver',
+            'android.app.extra.PROVISIONING_ADMIN_EXTRAS_BUNDLE': {
+              'com.google.android.apps.work.clouddpc.EXTRA_ENROLLMENT_TOKEN': state.activeEnrollToken,
+              'dkb_site': site,
+              'dkb_policy': policyId
+            }
+          });
+
+      try {
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(container, {
+            text: qrData,
+            width: 160,
+            height: 160,
+            colorDark: '#0b1a4a',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        } else {
+          container.innerHTML = `<div class="text-[10px] text-slate-500 text-center p-2">QR library loading...</div>`;
+        }
+      } catch (e) {
+        container.innerHTML = `<div class="text-[10px] text-rose-600 text-center p-2">QR generation error</div>`;
+      }
+    }
+
+    async function regenerateToken() {
+      state.activeEnrollToken = generateTokenString();
+      state.qrTokenSynced = false;
+      renderEnrollQrCode();
+
+      const statusEl = document.getElementById('qrTokenCloudStatus');
+      if (!state.isFirestoreLive) {
+        if (statusEl) {
+          statusEl.className = 'mt-2.5 text-[11px] font-semibold px-3 py-1.5 rounded-lg border bg-amber-50 text-amber-800 border-amber-200';
+          statusEl.textContent = '⚠ Local Demo Mode: Sign in as Admin so mobile QR scans sync to Cloud Firestore.';
+        }
+        return;
+      }
+
+      if (statusEl) {
+        statusEl.className = 'mt-2.5 text-[11px] font-semibold px-3 py-1.5 rounded-lg border bg-slate-100 text-slate-600 border-slate-200';
+        statusEl.textContent = 'Syncing enrollment token to Cloud Firestore...';
+      }
+
+      const site = document.getElementById('qrSiteSelect')?.value || getDutyPostsList()[0] || 'East Legon HQ';
+      const policyId = document.getElementById('qrPolicySelect')?.value || (state.policies[0]?.id || 'pol-guard-kiosk');
+
+      try {
+        await setDoc(doc(db, 'mdm_enroll_tokens', state.activeEnrollToken), {
+          token: state.activeEnrollToken,
+          active: true,
+          site,
+          policyId,
+          availableRoles: getRolesList(),
+          availableDutyPosts: getDutyPostsList(),
+          createdBy: state.currentUser ? state.currentUser.email : 'Admin',
+          createdAt: serverTimestamp()
+        });
+        state.qrTokenSynced = true;
+        if (statusEl) {
+          statusEl.className = 'mt-2.5 text-[11px] font-semibold px-3 py-1.5 rounded-lg border bg-emerald-50 text-emerald-800 border-emerald-200';
+          statusEl.textContent = '✓ Token active in Cloud Firestore — ready for phones to scan';
+        }
+      } catch (err) {
+        console.error('QR token cloud sync error:', err);
+        let roleHint = '';
+        if (state.currentUser) {
+          try {
+            const uSnap = await getDoc(doc(db, 'users', state.currentUser.uid));
+            roleHint = uSnap.exists() ? ` (Your role: "${uSnap.data().role || 'none'}")` : ' (No users/{uid} document found)';
+          } catch (e) {}
+        }
+        if (statusEl) {
+          statusEl.className = 'mt-2.5 text-[11px] font-semibold px-3 py-1.5 rounded-lg border bg-rose-50 text-rose-700 border-rose-200';
+          statusEl.textContent = `✕ Cloud token sync failed (${err.code || 'error'}). Publish updated firestore.rules & verify your Admin role.${roleHint}`;
+        }
+      }
+    }
+
+    function copyEnrollToken() {
+      copyTextToClipboard(state.activeEnrollToken, 'Enrollment token copied!');
+    }
+
+    function copyEnrollUrl() {
+      copyTextToClipboard(buildEnrollUrl(), 'Enrollment link copied!');
+    }
+
     async function handleEnrollSubmit(e) {
       e.preventDefault();
       const name = document.getElementById('enrollName').value.trim();
@@ -3030,140 +2866,415 @@
       const model = document.getElementById('enrollModel').value.trim();
       const site = document.getElementById('enrollSite').value;
       const policyId = document.getElementById('enrollPolicy').value;
+      if (!name || !model) return;
+
+      const nextNum = state.devices.length + 1;
+      const deviceId = `DKB-${String(nextNum).padStart(3, '0')}`;
       const pol = state.policies.find(p => p.id === policyId);
-      const anchor = SITE_MAP_ANCHORS[site] || SITE_MAP_ANCHORS['East Legon HQ'];
+      const anchor = getMapAnchorForSite(site);
 
-      const nextNum = String(state.devices.length + 1).padStart(3, '0');
-      const newId = `DKB-${nextNum}`;
-
-      const newDev = {
-        id: newId,
+      const newDevice = {
+        id: deviceId,
         employeeName: name,
         role,
         model,
         os: 'Android 14',
-        imei: '3584920110' + Math.floor(10000 + Math.random() * 89999),
+        imei: '358492011' + Math.floor(100000 + Math.random() * 900000),
         site,
         status: 'Online',
         alertReason: '',
-        battery: Math.floor(80 + Math.random() * 19),
+        battery: 95,
         signal: '4G LTE (Strong)',
         policyId,
-        kioskMode: pol ? !!pol.kioskDefault : false,
+        kioskMode: !!(pol && pol.kioskDefault),
         lastSeen: 'Just now',
-        coords: { lat: anchor.lat + (Math.random() - 0.5) * 0.004, lng: anchor.lng + (Math.random() - 0.5) * 0.004 },
-        mapPos: { x: anchor.x + Math.floor((Math.random() - 0.5) * 8), y: anchor.y + Math.floor((Math.random() - 0.5) * 8) },
+        coords: anchor.coords,
+        mapPos: anchor.mapPos,
         inZone: true
       };
 
-      if (state.useFirestore) {
-        try {
-          await setDoc(doc(db, 'mdm_devices', newId), newDev);
-        } catch (err) {
-          console.warn('Enroll Firestore error:', err);
-          showToast('Firestore write failed. Check rules.', 'error');
+      try {
+        if (state.isFirestoreLive) {
+          await setDoc(doc(db, 'mdm_devices', deviceId), newDevice);
+        } else {
+          state.devices.push(newDevice);
+          saveLocalState();
         }
-      } else {
-        state.devices.unshift(newDev);
-        saveLocalState();
+        await appendAuditLog('Enrollment', `${name} (${deviceId})`, `Manually enrolled ${model} at ${site}.`);
+        closeEnrollModal();
+        e.target.reset();
         renderAll();
+        showToast(`${name} (${deviceId}) enrolled successfully!`, 'success');
+      } catch (err) {
+        showToast('Enrollment failed: ' + err.message, 'error');
+      }
+    }
+
+    // =====================================================================
+    // MOBILE QR SELF-ENROLLMENT & LIVE GUARD AGENT
+    // =====================================================================
+    function detectDeviceModel() {
+      const ua = navigator.userAgent || '';
+      if (/iPhone/i.test(ua)) return 'Apple iPhone';
+      if (/iPad/i.test(ua)) return 'Apple iPad';
+      const androidMatch = ua.match(/Android\s[\d.]+;\s*([^;)]+)/i);
+      if (androidMatch && androidMatch[1]) {
+        return androidMatch[1].replace(/\s*Build\/.*$/i, '').trim();
+      }
+      if (/Android/i.test(ua)) return 'Android Smartphone';
+      return 'Mobile Guard Handset';
+    }
+
+    function openMobileEnrollPreview() {
+      const site = document.getElementById('qrSiteSelect')?.value || getDutyPostsList()[0] || 'East Legon HQ';
+      const policyId = document.getElementById('qrPolicySelect')?.value || (state.policies[0]?.id || 'pol-guard-kiosk');
+      closeEnrollModal();
+      launchMobileEnrollScreen(state.activeEnrollToken, site, policyId);
+    }
+
+    async function launchMobileEnrollScreen(token, site, policyId) {
+      hideAuthGate();
+      state.activeAgentToken = token;
+
+      const overlay = document.getElementById('mobileEnrollOverlay');
+      const formCard = document.getElementById('mobileEnrollFormCard');
+      const agentCard = document.getElementById('mobileAgentActiveCard');
+      const errBox = document.getElementById('mobEnrollErrorBox');
+
+      if (overlay) overlay.classList.remove('hidden');
+      if (formCard) formCard.classList.remove('hidden');
+      if (agentCard) agentCard.classList.add('hidden');
+      if (errBox) errBox.classList.add('hidden');
+
+      document.getElementById('mobileEnrollTokenBadge').textContent = token || 'DKB-QR';
+      document.getElementById('mobEnrollModel').value = detectDeviceModel();
+
+      let tokenRoles = null;
+      let tokenPosts = null;
+      let resolvedSite = site;
+      let resolvedPolicyId = policyId;
+
+      if (token) {
+        try {
+          const tSnap = await getDoc(doc(db, 'mdm_enroll_tokens', token));
+          if (tSnap.exists()) {
+            const tData = tSnap.data();
+            if (Array.isArray(tData.availableRoles) && tData.availableRoles.length) tokenRoles = tData.availableRoles;
+            if (Array.isArray(tData.availableDutyPosts) && tData.availableDutyPosts.length) tokenPosts = tData.availableDutyPosts;
+            if (!resolvedSite && tData.site) resolvedSite = tData.site;
+            if (!resolvedPolicyId && tData.policyId) resolvedPolicyId = tData.policyId;
+          }
+        } catch (e) {
+          console.warn('Could not read token doc for mobile form:', e.message);
+        }
       }
 
-      await addLog('Enrollment', `${name} (${newId})`, `Enrolled ${model} at ${site} with policy "${getPolicyName(policyId)}".`);
-      closeEnrollModal();
-      e.target.reset();
-      showToast(`${name} (${newId}) enrolled and added to fleet!`, 'success');
+      populateRoleAndDutyPostSelects(tokenRoles, tokenPosts);
+      const siteEl = document.getElementById('mobEnrollSite');
+      if (siteEl && resolvedSite) {
+        populateSelectOptions('mobEnrollSite', tokenPosts || getDutyPostsList(), resolvedSite);
+        siteEl.value = resolvedSite;
+      }
+
+      const preEl = document.getElementById('mobileEnrollPreconfig');
+      if (preEl) {
+        preEl.textContent = `${resolvedSite || 'Accra Post'} • ${getPolicyName(resolvedPolicyId || 'pol-guard-kiosk')}`;
+        preEl.dataset.policyId = resolvedPolicyId || 'pol-guard-kiosk';
+      }
     }
 
-    // =====================================================================
-    // TOASTS & MASTER RENDER
-    // =====================================================================
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const colors = {
-        success: 'bg-navy-950 border-emerald-500 text-white',
-        warning: 'bg-navy-950 border-gold-500 text-white',
-        error: 'bg-rose-700 border-rose-300 text-white',
-        info: 'bg-navy-950 border-navy-700 text-white'
+    async function handleMobileSelfEnroll(e) {
+      e.preventDefault();
+      const name = document.getElementById('mobEnrollName').value.trim();
+      const role = document.getElementById('mobEnrollRole').value;
+      const site = document.getElementById('mobEnrollSite').value;
+      const model = document.getElementById('mobEnrollModel').value.trim();
+      const policyId = document.getElementById('mobileEnrollPreconfig')?.dataset.policyId || 'pol-guard-kiosk';
+      const token = state.activeAgentToken || state.activeEnrollToken;
+      const btn = document.getElementById('mobEnrollSubmitBtn');
+      const errBox = document.getElementById('mobEnrollErrorBox');
+
+      if (!name || !model) return;
+      if (errBox) errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Enrolling Handset...';
+
+      let batteryPct = 90;
+      try {
+        if (navigator.getBattery) {
+          const b = await navigator.getBattery();
+          batteryPct = Math.round((b.level || 0.9) * 100);
+        }
+      } catch (err) {}
+
+      const deviceId = 'DKB-M' + Math.floor(100 + Math.random() * 900);
+      const anchor = getMapAnchorForSite(site);
+      const newDevice = {
+        id: deviceId,
+        employeeName: name,
+        role,
+        model,
+        os: /iPhone|iPad/i.test(navigator.userAgent) ? 'iOS' : 'Android',
+        imei: 'QR-' + Math.floor(100000000 + Math.random() * 900000000),
+        site,
+        status: 'Online',
+        alertReason: '',
+        battery: batteryPct,
+        signal: '4G LTE (Live)',
+        policyId,
+        kioskMode: policyId === 'pol-guard-kiosk',
+        lastSeen: 'Just now',
+        coords: anchor.coords,
+        mapPos: anchor.mapPos,
+        inZone: true,
+        enrollToken: token
       };
-      const toast = document.createElement('div');
-      toast.className = `pointer-events-auto border-l-4 ${colors[type]} px-4 py-3 rounded-xl shadow-xl text-xs font-semibold transform transition-all duration-300 translate-y-2 opacity-0`;
-      toast.textContent = message;
-      container.appendChild(toast);
 
-      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
-      setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
-        setTimeout(() => toast.remove(), 300);
-      }, 3400);
+      try {
+        // Verify token exists in Firestore before writing
+        const tokenSnap = await getDoc(doc(db, 'mdm_enroll_tokens', token));
+        if (!tokenSnap.exists() || !tokenSnap.data().active) {
+          throw new Error('Enrollment token is not active in Cloud Firestore. Ask your Admin to sign in and generate a fresh QR code.');
+        }
+
+        await setDoc(doc(db, 'mdm_devices', deviceId), newDevice);
+        await appendAuditLog('Enrollment', `${name} (${deviceId})`, `Self-enrolled via QR code (${token}) at ${site}.`, { enrollToken: token });
+
+        startLiveGuardAgent(deviceId, newDevice, true);
+        showToast(`${name} enrolled and synced to Cloud Command Center!`, 'success');
+      } catch (err) {
+        console.error('Mobile self-enrollment error:', err);
+        if (errBox) {
+          errBox.innerHTML = `<p><strong>Cloud Enrollment Failed:</strong> ${escapeHtml(err.message || err.code)}</p>
+            <p class="text-[11px] font-normal">Ensure the Admin Dashboard is signed into Firebase and the updated <code>firestore.rules</code> are published.</p>`;
+          errBox.classList.remove('hidden');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✓ Complete Device Enrollment';
+      }
     }
 
+    function startLiveGuardAgent(deviceId, initialDevice, isCloud) {
+      state.activeAgentDeviceId = deviceId;
+      document.getElementById('mobileEnrollFormCard').classList.add('hidden');
+      document.getElementById('mobileAgentActiveCard').classList.remove('hidden');
+      updateAgentUI(initialDevice, isCloud);
+
+      if (agentUnsubscriber) {
+        try { agentUnsubscriber(); } catch (e) {}
+        agentUnsubscriber = null;
+      }
+
+      if (isCloud) {
+        agentUnsubscriber = onSnapshot(doc(db, 'mdm_devices', deviceId), snap => {
+          if (!snap.exists()) {
+            showToast('This device was removed or wiped by Admin.', 'error');
+            exitMobileAgentMode();
+            return;
+          }
+          const dev = { id: snap.id, ...snap.data() };
+          updateAgentUI(dev, true);
+        }, err => console.warn('Guard agent listener error:', err.message));
+      }
+    }
+
+    function updateAgentUI(dev, isCloud) {
+      if (!dev) return;
+      document.getElementById('agentHeaderName').textContent = dev.employeeName || 'Employee';
+      document.getElementById('agentHeaderMeta').textContent = `${dev.id} • ${dev.site || 'Accra'}`;
+      document.getElementById('agentStatusVal').textContent = dev.status || 'Online';
+      document.getElementById('agentBatteryVal').textContent = `${dev.battery ?? 90}%`;
+      document.getElementById('agentPolicyVal').textContent = getPolicyName(dev.policyId);
+
+      const syncEl = document.getElementById('agentSyncStatus');
+      if (syncEl) {
+        syncEl.innerHTML = isCloud
+          ? `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Live Cloud Sync Active`
+          : `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Local Agent Preview`;
+      }
+
+      document.getElementById('agentKioskBadge').classList.toggle('hidden', !dev.kioskMode);
+      document.getElementById('agentLockScreen').classList.toggle('hidden', dev.status !== 'Locked');
+
+      if (dev.lastAlertId && dev.lastAlertId !== state.lastAgentAlertId && dev.lastAlertMessage) {
+        state.lastAgentAlertId = dev.lastAlertId;
+        const banner = document.getElementById('agentAlertBanner');
+        const txt = document.getElementById('agentAlertText');
+        if (banner && txt) {
+          txt.textContent = dev.lastAlertMessage;
+          banner.classList.remove('hidden');
+        }
+      }
+
+      if (dev.lastAlarmId && dev.lastAlarmId !== state.lastAgentAlarmId) {
+        state.lastAgentAlarmId = dev.lastAlarmId;
+        triggerAgentAlarmSound();
+      }
+    }
+
+    function triggerAgentAlarmSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.setValueAtTime(660, ctx.currentTime + 0.25);
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.5);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.85);
+      } catch (e) {}
+      showToast('🔊 Security Alarm Triggered by Command Center!', 'error');
+    }
+
+    async function sendAgentHeartbeat() {
+      const deviceId = state.activeAgentDeviceId;
+      if (!deviceId) return;
+      let batteryPct = 88;
+      try {
+        if (navigator.getBattery) {
+          const b = await navigator.getBattery();
+          batteryPct = Math.round((b.level || 0.88) * 100);
+        }
+      } catch (e) {}
+
+      try {
+        await updateDoc(doc(db, 'mdm_devices', deviceId), {
+          battery: batteryPct,
+          lastSeen: 'Just now',
+          status: 'Online'
+        });
+        showToast(`Heartbeat sent (${batteryPct}% battery).`, 'success');
+      } catch (err) {
+        showToast('Heartbeat failed: ' + (err.code || err.message), 'error');
+      }
+    }
+
+    function exitMobileAgentMode() {
+      if (agentUnsubscriber) {
+        try { agentUnsubscriber(); } catch (e) {}
+        agentUnsubscriber = null;
+      }
+      state.activeAgentDeviceId = null;
+      const overlay = document.getElementById('mobileEnrollOverlay');
+      if (overlay) overlay.classList.add('hidden');
+
+      // Clean ?enroll=1 query string if present
+      if (window.location.search.includes('enroll=')) {
+        const cleanUrl = window.location.href.split('?')[0];
+        window.history.replaceState({}, document.title, cleanUrl);
+      }
+      if (!state.currentUser && !state.isFirestoreLive) {
+        showAuthGate();
+      }
+    }
+
+    // =====================================================================
+    // RENDER ALL & INITIALIZATION
+    // =====================================================================
     function renderAll() {
       renderOverview();
       renderPolicies();
       renderMap();
       renderLogs();
-      updateSidebarIndicators();
+      if (state.selectedDeviceId) renderDrawer();
     }
 
-    // Expose functions to global window for inline HTML handlers
+    // Expose functions for inline HTML event handlers
     Object.assign(window, {
-      switchView,
+      openEnrollModal,
+      closeEnrollModal,
+      switchEnrollTab,
+      setQrMode,
+      renderEnrollQrCode,
+      copyEnrollToken,
+      regenerateToken,
+      copyEnrollUrl,
+      openMobileEnrollPreview,
+      onSelectDbEmployee,
+      handleEnrollSubmit,
       closeMobileMenu,
+      switchView,
+      seedSampleFleet,
+      handleAuthFooterAction,
       handleSearch,
       setStatusFilter,
       clearFilters,
       openDeviceDrawer,
       closeDeviceDrawer,
-      cmdToggleLock,
-      cmdToggleKiosk,
-      cmdSoundAlarm,
-      cmdForceSync,
-      cmdSendMessage,
+      issueRemoteCommand,
+      sendCustomAlertPrompt,
+      toggleDeviceKiosk,
+      triggerSoundAlarm,
       openWipeModal,
       closeWipeModal,
       confirmExecuteWipe,
       openDeleteModal,
       closeDeleteModal,
       confirmDeleteDevice,
+      openNewPolicyModal,
+      closeNewPolicyModal,
+      handleCreatePolicy,
       selectPolicy,
       togglePolicyRestriction,
       assignCurrentPolicyToDevice,
       copyPolicyJson,
-      openNewPolicyModal,
-      closeNewPolicyModal,
-      handleCreatePolicy,
-      selectMapDevice,
+      selectMapPin,
       toggleSimulateBreach,
-      setLogFilter,
       handleLogSearch,
+      setLogFilter,
       exportLogsCsv,
-      openEnrollModal,
-      closeEnrollModal,
-      switchEnrollTab,
-      setQrMode,
-      renderEnrollQrCode,
-      regenerateToken,
-      copyEnrollToken,
-      copyEnrollUrl,
-      openMobileEnrollPreview,
-      handleMobileSelfEnroll,
-      sendAgentHeartbeat,
-      exitMobileAgentMode,
-      handleEnrollSubmit,
-      seedSampleFleet,
       setAuthMode,
-      toggleAuthPassword,
       handleAuthSubmit,
+      toggleAuthPassword,
       enterLocalDemoMode,
-      handleAuthFooterAction
+      handleMobileSelfEnroll,
+      exitMobileAgentMode,
+      sendAgentHeartbeat
     });
 
-    // Initial Boot
+    // Boot Application
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    if (mobileMenuBtn) mobileMenuBtn.addEventListener('click', openMobileMenu);
+
     loadLocalState();
+    populateRoleAndDutyPostSelects();
     switchView('overview');
-    updateConnectionUI();
-    checkUrlForQrEnrollment();
+
+    // Check if opened by scanning a QR code on a phone
+    const urlParams = new URLSearchParams(window.location.search);
+    const isQrScanEntry = urlParams.get('enroll') === '1';
+
+    if (isQrScanEntry) {
+      launchMobileEnrollScreen(
+        urlParams.get('token') || '',
+        urlParams.get('site') || '',
+        urlParams.get('policy') || 'pol-guard-kiosk'
+      );
+    }
+
+    onAuthStateChanged(auth, user => {
+      state.currentUser = user || null;
+      if (user) {
+        hideAuthGate();
+        attachFirestoreListeners();
+      } else {
+        detachFirestoreListeners();
+        state.isFirestoreLive = false;
+        loadLocalState();
+        updateConnectionUI();
+        renderAll();
+        if (!isQrScanEntry) {
+          showAuthGate();
+        }
+      }
+    });
   </script>
 </body>
 </html>
