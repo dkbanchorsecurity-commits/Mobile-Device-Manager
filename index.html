@@ -339,6 +339,25 @@
                   <span id="selectedPolicyCountBadge" class="self-start sm:self-center text-xs font-bold bg-navy-950/5 text-navy-950 px-3 py-1 rounded-full">0 Devices</span>
                 </div>
                 <div id="policyTogglesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mt-5"></div>
+
+                <!-- Approved Apps Whitelist (Restrict Unauthorized App Downloads) -->
+                <div class="mt-6 pt-5 border-t border-slate-100">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <div>
+                      <h4 class="text-xs font-extrabold uppercase tracking-wider text-navy-950">Approved Apps Whitelist</h4>
+                      <p class="text-[11px] text-slate-500 mt-0.5">When Play Store & APK Sideloading are blocked, employees can only install or run apps listed below.</p>
+                    </div>
+                    <span id="allowedAppsBadge" class="self-start sm:self-center text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">0 Approved</span>
+                  </div>
+                  <div id="policyAllowedAppsList" class="flex flex-wrap gap-2 mb-3.5"></div>
+                  <form onsubmit="addApprovedApp(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                    <input id="newAllowedAppName" type="text" required placeholder="App Name (e.g., WhatsApp Business)" class="sm:col-span-5 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy-900/20" />
+                    <input id="newAllowedAppPkg" type="text" required placeholder="Package ID (e.g., com.whatsapp.w4b)" class="sm:col-span-5 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy-900/20" />
+                    <button type="submit" class="sm:col-span-2 bg-navy-950 hover:bg-navy-900 text-gold-400 font-bold text-xs py-2 px-3 rounded-xl transition">
+                      + Allow
+                    </button>
+                  </form>
+                </div>
               </div>
 
               <!-- Live AMAPI JSON Preview -->
@@ -601,6 +620,9 @@
                 </button>
                 <button type="button" onclick="openMobileEnrollPreview()" class="text-[11px] font-bold bg-navy-950 hover:bg-navy-900 text-gold-400 px-3 py-1.5 rounded-lg transition">
                   📱 Test Scanned View
+                </button>
+                <button id="btnGenerateLiveAmapiQr" type="button" onclick="generateLiveAmapiQr()" class="hidden text-[11px] font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg transition shadow-xs">
+                  ⚡ Generate Live Google AMAPI QR
                 </button>
               </div>
             </div>
@@ -926,6 +948,22 @@
             </div>
           </div>
 
+          <!-- App Download Protection Status & Test -->
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-navy-950">App Download Protection</span>
+              <span id="agentAppGuardBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Enforced</span>
+            </div>
+            <p id="agentAppGuardDesc" class="text-[11px] text-slate-600">Play Store & APK sideloading are restricted to approved DKB Anchor apps.</p>
+            <div class="flex gap-2">
+              <input id="agentTestAppInput" type="text" placeholder="Test app (e.g., TikTok or DKB Guard)" class="flex-1 text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-navy-900/20" />
+              <button type="button" onclick="testAgentAppDownload()" class="bg-navy-950 hover:bg-navy-900 text-gold-400 text-[11px] font-bold px-3 py-1.5 rounded-lg transition shrink-0">
+                Test Install
+              </button>
+            </div>
+            <div id="agentAppTestResult" class="hidden text-[11px] font-semibold rounded-lg p-2.5 border"></div>
+          </div>
+
           <button type="button" onclick="sendAgentHeartbeat()" class="w-full bg-navy-950 hover:bg-navy-900 text-gold-400 font-bold text-xs py-3 rounded-xl transition">
             📍 Send GPS & Battery Heartbeat
           </button>
@@ -971,6 +1009,10 @@
       serverTimestamp,
       writeBatch
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import {
+      getFunctions,
+      httpsCallable
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-functions.js";
 
     // Exact Firebase Configuration
     const firebaseConfig = {
@@ -992,6 +1034,7 @@
     }
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const functions = getFunctions(app);
 
     const STORAGE_KEY = 'dkb_anchor_mdm_v3';
 
@@ -1027,12 +1070,18 @@
         restrictions: {
           disableCamera: false,
           blockPlayStore: true,
+          blockUnknownSources: true,
           disableFactoryReset: true,
           disableUsbDebug: true,
           blockHotspot: true,
           disableScreenCapture: true,
           blockUninstallApps: true
-        }
+        },
+        allowedApps: [
+          { name: 'DKB Anchor Guard Portal', packageName: 'com.dkbanchor.guardportal' },
+          { name: 'Google Maps', packageName: 'com.google.android.apps.maps' },
+          { name: 'Emergency Dialer', packageName: 'com.android.dialer' }
+        ]
       },
       {
         id: 'pol-supervisor',
@@ -1042,12 +1091,19 @@
         restrictions: {
           disableCamera: false,
           blockPlayStore: true,
+          blockUnknownSources: true,
           disableFactoryReset: true,
           disableUsbDebug: true,
           blockHotspot: false,
           disableScreenCapture: false,
           blockUninstallApps: true
-        }
+        },
+        allowedApps: [
+          { name: 'DKB Anchor Guard Portal', packageName: 'com.dkbanchor.guardportal' },
+          { name: 'WhatsApp Business', packageName: 'com.whatsapp.w4b' },
+          { name: 'Google Maps', packageName: 'com.google.android.apps.maps' },
+          { name: 'Gmail', packageName: 'com.google.android.gm' }
+        ]
       },
       {
         id: 'pol-admin',
@@ -1057,12 +1113,17 @@
         restrictions: {
           disableCamera: false,
           blockPlayStore: false,
+          blockUnknownSources: true,
           disableFactoryReset: true,
           disableUsbDebug: false,
           blockHotspot: false,
           disableScreenCapture: false,
           blockUninstallApps: false
-        }
+        },
+        allowedApps: [
+          { name: 'DKB Anchor Command', packageName: 'com.dkbanchor.command' },
+          { name: 'Google Workspace', packageName: 'com.google.android.gm' }
+        ]
       }
     ];
 
@@ -1250,7 +1311,8 @@
 
     const RESTRICTION_META = [
       { key: 'disableCamera', label: 'Disable Camera', desc: 'Block camera hardware across all apps.' },
-      { key: 'blockPlayStore', label: 'Block Play Store Installs', desc: 'Prevent employees from installing unauthorized apps.' },
+      { key: 'blockPlayStore', label: 'Block Unauthorized Play Store Downloads', desc: 'Restrict Google Play to approved DKB Anchor whitelisted apps only.' },
+      { key: 'blockUnknownSources', label: 'Block APK Sideloading (Unknown Sources)', desc: 'Prevent installing apps from web browsers, USB, or third-party stores.' },
       { key: 'disableFactoryReset', label: 'Disable Factory Reset', desc: 'Block local device wipe from Settings.' },
       { key: 'disableUsbDebug', label: 'Disable USB Debugging', desc: 'Prevent ADB & developer mode tampering.' },
       { key: 'blockHotspot', label: 'Block Personal Hotspot', desc: 'Prevent sharing company mobile data.' },
@@ -1283,6 +1345,8 @@
       activeEnrollToken: 'DKB-849-201',
       qrMode: 'web',
       qrTokenSynced: false,
+      amapiLiveQrPayload: null,
+      amapiLiveTokenValue: null,
       pendingWipeDeviceId: null,
       pendingDeleteDeviceId: null,
       simBreachActive: false,
@@ -2027,6 +2091,9 @@
       const deviceCmds = state.commands.filter(c => c.deviceId === dev.id).slice(0, 6);
       const isLocked = dev.status === 'Locked';
       const isAlarmActive = !!activeAlarmTimers[dev.id];
+      const devPolicy = state.policies.find(p => p.id === dev.policyId);
+      const appDownloadRestricted = !!(devPolicy && devPolicy.restrictions && (devPolicy.restrictions.blockPlayStore || devPolicy.restrictions.blockUnknownSources));
+      const approvedCount = (devPolicy && Array.isArray(devPolicy.allowedApps)) ? devPolicy.allowedApps.length : 0;
 
       document.getElementById('drawerContent').innerHTML = `
         <!-- Telemetry Card -->
@@ -2049,6 +2116,15 @@
             <p class="text-[10px] font-bold uppercase text-slate-400">Active Policy</p>
             <p class="font-bold text-navy-950 mt-0.5">${escapeHtml(getPolicyName(dev.policyId))}</p>
           </div>
+        </div>
+
+        <!-- App Download Restriction Status -->
+        <div class="rounded-xl p-3.5 border text-xs flex items-center justify-between gap-3 ${appDownloadRestricted ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}">
+          <div>
+            <p class="font-extrabold">${appDownloadRestricted ? '🛡 Unauthorized App Downloads Blocked' : '⚠ Open App Downloads Enabled'}</p>
+            <p class="text-[11px] opacity-85 mt-0.5">${appDownloadRestricted ? `Play Store & APK sideloading restricted • ${approvedCount} approved app${approvedCount === 1 ? '' : 's'} whitelisted.` : 'Assign Field Guard Kiosk or Supervisor Standard to restrict app installs.'}</p>
+          </div>
+          <button onclick="closeDeviceDrawer(); switchView('policies'); selectPolicy('${escapeHtml(dev.policyId || 'pol-guard-kiosk')}')" class="text-[11px] font-bold underline shrink-0">Configure</button>
         </div>
 
         ${dev.alertReason ? `
@@ -2308,10 +2384,10 @@
           state.devices = state.devices.filter(d => d.id !== deviceId);
           saveLocalState();
         }
-        await appendAuditLog('Enrollment', `${dev.employeeName} (${dev.id})`, 'Removed / unenrolled device from DKB Anchor fleet.');
+        await appendAuditLog('Enrollment', `${dev.employeeName} (${dev.id})`, 'Deleted and unenrolled device from fleet.');
         if (state.selectedDeviceId === deviceId) closeDeviceDrawer();
         renderAll();
-        showToast(`Deleted ${dev.employeeName} (${dev.id}) from fleet.`, 'success');
+        showToast(`Removed ${dev.employeeName} (${dev.id}) from fleet.`, 'success');
       } catch (err) {
         showToast('Delete failed: ' + err.message, 'error');
       }
@@ -2322,29 +2398,29 @@
     // =====================================================================
     function renderPolicies() {
       const listEl = document.getElementById('policyListContainer');
-      const assignSelect = document.getElementById('assignPolicyDeviceSelect');
+      const assignSel = document.getElementById('assignPolicyDeviceSelect');
       if (!listEl) return;
 
       if (!state.policies.some(p => p.id === state.selectedPolicyId) && state.policies.length) {
         state.selectedPolicyId = state.policies[0].id;
       }
 
-      listEl.innerHTML = state.policies.map(pol => {
-        const active = pol.id === state.selectedPolicyId;
-        const count = state.devices.filter(d => d.policyId === pol.id).length;
+      listEl.innerHTML = state.policies.map(p => {
+        const active = p.id === state.selectedPolicyId;
+        const count = state.devices.filter(d => d.policyId === p.id).length;
         return `
-          <button onclick="selectPolicy('${escapeHtml(pol.id)}')" class="w-full text-left p-3.5 rounded-xl border transition ${active ? 'bg-navy-950 text-white border-navy-950 shadow-md' : 'bg-slate-50 hover:bg-slate-100 text-navy-950 border-slate-200'}">
+          <button onclick="selectPolicy('${escapeHtml(p.id)}')" class="w-full text-left p-3.5 rounded-xl border transition ${active ? 'bg-navy-950 text-white border-navy-950 shadow-sm' : 'bg-slate-50 hover:bg-slate-100 text-navy-950 border-slate-200'}">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-sm">${escapeHtml(pol.name)}</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${active ? 'bg-gold-500 text-navy-950' : 'bg-white text-slate-600 border border-slate-200'}">${count}</span>
+              <span class="font-bold text-sm">${escapeHtml(p.name)}</span>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${active ? 'bg-gold-500 text-navy-950' : 'bg-slate-200 text-slate-700'}">${count}</span>
             </div>
-            <p class="text-[11px] mt-1 ${active ? 'text-slate-300' : 'text-slate-500'} line-clamp-2">${escapeHtml(pol.description || '')}</p>
+            <p class="text-[11px] mt-1 ${active ? 'text-slate-300' : 'text-slate-500'} line-clamp-2">${escapeHtml(p.description || '')}</p>
           </button>
         `;
       }).join('');
 
-      if (assignSelect) {
-        assignSelect.innerHTML = state.devices.length
+      if (assignSel) {
+        assignSel.innerHTML = state.devices.length
           ? state.devices.map(d => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.employeeName)} (${escapeHtml(d.id)}) — ${escapeHtml(d.site)}</option>`).join('')
           : `<option value="">No enrolled devices</option>`;
       }
@@ -2352,47 +2428,130 @@
       const pol = state.policies.find(p => p.id === state.selectedPolicyId);
       if (!pol) return;
 
+      const assignedCount = state.devices.filter(d => d.policyId === pol.id).length;
       document.getElementById('selectedPolicyName').textContent = pol.name;
       document.getElementById('selectedPolicyDesc').textContent = pol.description || '';
-      const assignedCount = state.devices.filter(d => d.policyId === pol.id).length;
       document.getElementById('selectedPolicyCountBadge').textContent = `${assignedCount} Device${assignedCount === 1 ? '' : 's'}`;
 
-      const togglesGrid = document.getElementById('policyTogglesGrid');
-      if (togglesGrid) {
-        const res = pol.restrictions || {};
-        togglesGrid.innerHTML = RESTRICTION_META.map(item => {
-          const on = !!res[item.key];
+      const grid = document.getElementById('policyTogglesGrid');
+      if (grid) {
+        grid.innerHTML = RESTRICTION_META.map(item => {
+          const enabled = !!(pol.restrictions && pol.restrictions[item.key]);
           return `
-            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3">
+            <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border ${enabled ? 'bg-navy-950/[0.03] border-navy-900/20' : 'bg-slate-50 border-slate-200/80'}">
               <div>
-                <p class="text-xs font-bold text-navy-950">${item.label}</p>
-                <p class="text-[11px] text-slate-500 mt-0.5">${item.desc}</p>
+                <p class="text-xs font-bold text-navy-950">${escapeHtml(item.label)}</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(item.desc)}</p>
               </div>
-              <button onclick="togglePolicyRestriction('${item.key}')" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${on ? 'bg-navy-950' : 'bg-slate-300'}" role="switch" aria-checked="${on}">
-                <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full ${on ? 'translate-x-5 bg-gold-500' : 'translate-x-0 bg-white'} shadow transition"></span>
+              <button type="button" onclick="togglePolicyRestriction('${item.key}')" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${enabled ? 'bg-navy-950' : 'bg-slate-300'}" aria-pressed="${enabled}">
+                <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full shadow transition duration-200 ${enabled ? 'translate-x-5 bg-gold-500' : 'translate-x-0 bg-white'}"></span>
               </button>
             </div>
           `;
         }).join('');
       }
 
-      // Live AMAPI JSON
+      // Approved Apps Whitelist
+      const allowedApps = Array.isArray(pol.allowedApps) ? pol.allowedApps : [];
+      const appsBadge = document.getElementById('allowedAppsBadge');
+      if (appsBadge) appsBadge.textContent = `${allowedApps.length} Approved`;
+      const appsListEl = document.getElementById('policyAllowedAppsList');
+      if (appsListEl) {
+        if (allowedApps.length === 0) {
+          appsListEl.innerHTML = `<span class="text-xs text-slate-400 italic">No whitelisted apps yet. All downloads will be blocked when Play Store restriction is active.</span>`;
+        } else {
+          appsListEl.innerHTML = allowedApps.map(app => `
+            <span class="inline-flex items-center gap-2 bg-slate-100 border border-slate-200 text-navy-950 text-xs font-semibold px-3 py-1.5 rounded-xl">
+              <span>${escapeHtml(app.name)}</span>
+              <span class="text-[10px] font-mono text-slate-500">${escapeHtml(app.packageName)}</span>
+              <button type="button" onclick="removeApprovedApp('${escapeHtml(app.packageName)}')" title="Remove app" class="text-slate-400 hover:text-rose-600 font-bold ml-0.5">&times;</button>
+            </span>
+          `).join('');
+        }
+      }
+
+      // Live AMAPI JSON (matches Google Android Management API v1 schema)
       const r = pol.restrictions || {};
       const amapiPayload = {
         name: `enterprises/dkb-anchor-security/policies/${pol.id}`,
-        version: '1.0',
         cameraDisabled: !!r.disableCamera,
         factoryResetDisabled: !!r.disableFactoryReset,
         debuggingFeaturesAllowed: !r.disableUsbDebug,
         tetheringConfigDisabled: !!r.blockHotspot,
         screenCaptureDisabled: !!r.disableScreenCapture,
         uninstallAppsDisabled: !!r.blockUninstallApps,
+        installAppsDisabled: !!r.blockPlayStore && allowedApps.length === 0,
         playStoreMode: r.blockPlayStore ? 'WHITELIST' : 'BLACKLIST',
+        advancedSecurityOverrides: {
+          untrustedAppsPolicy: r.blockUnknownSources
+            ? 'DISALLOW_INSTALL'
+            : 'ALLOW_INSTALL_DEVICE_WIDE'
+        },
+        applications: allowedApps.map(app => ({
+          packageName: app.packageName,
+          installType: pol.kioskDefault ? 'KIOSK' : 'AVAILABLE',
+          defaultPermissionPolicy: 'GRANT'
+        })),
         kioskCustomLauncherEnabled: !!pol.kioskDefault,
         locationMode: 'HIGH_ACCURACY'
       };
       const jsonEl = document.getElementById('amapiJsonPreview');
       if (jsonEl) jsonEl.textContent = JSON.stringify(amapiPayload, null, 2);
+    }
+
+    async function addApprovedApp(e) {
+      e.preventDefault();
+      const pol = state.policies.find(p => p.id === state.selectedPolicyId);
+      if (!pol) return;
+      const nameInput = document.getElementById('newAllowedAppName');
+      const pkgInput = document.getElementById('newAllowedAppPkg');
+      const name = (nameInput?.value || '').trim();
+      const packageName = (pkgInput?.value || '').trim().toLowerCase();
+      if (!name || !packageName) return;
+
+      const currentApps = Array.isArray(pol.allowedApps) ? pol.allowedApps.slice() : [];
+      if (currentApps.some(a => a.packageName === packageName)) {
+        showToast('That package ID is already whitelisted.', 'warning');
+        return;
+      }
+      currentApps.push({ name, packageName });
+
+      try {
+        if (state.isFirestoreLive) {
+          await setDoc(doc(db, 'mdm_policies', pol.id), { ...pol, allowedApps: currentApps }, { merge: true });
+        } else {
+          pol.allowedApps = currentApps;
+          saveLocalState();
+          renderPolicies();
+        }
+        await appendAuditLog('Policy', pol.name, `Whitelisted approved app "${name}" (${packageName}).`);
+        if (nameInput) nameInput.value = '';
+        if (pkgInput) pkgInput.value = '';
+        showToast(`Added "${name}" to ${pol.name} whitelist.`, 'success');
+      } catch (err) {
+        showToast('Failed to add approved app: ' + err.message, 'error');
+      }
+    }
+
+    async function removeApprovedApp(packageName) {
+      const pol = state.policies.find(p => p.id === state.selectedPolicyId);
+      if (!pol) return;
+      const currentApps = Array.isArray(pol.allowedApps) ? pol.allowedApps : [];
+      const updated = currentApps.filter(a => a.packageName !== packageName);
+
+      try {
+        if (state.isFirestoreLive) {
+          await setDoc(doc(db, 'mdm_policies', pol.id), { ...pol, allowedApps: updated }, { merge: true });
+        } else {
+          pol.allowedApps = updated;
+          saveLocalState();
+          renderPolicies();
+        }
+        await appendAuditLog('Policy', pol.name, `Removed app (${packageName}) from approved whitelist.`);
+        showToast(`Removed ${packageName} from whitelist.`, 'info');
+      } catch (err) {
+        showToast('Failed to remove app: ' + err.message, 'error');
+      }
     }
 
     function selectPolicy(policyId) {
@@ -2470,12 +2629,16 @@
         restrictions: {
           disableCamera: false,
           blockPlayStore: true,
+          blockUnknownSources: true,
           disableFactoryReset: true,
           disableUsbDebug: true,
           blockHotspot: false,
           disableScreenCapture: false,
           blockUninstallApps: true
-        }
+        },
+        allowedApps: [
+          { name: 'DKB Anchor Guard Portal', packageName: 'com.dkbanchor.guardportal' }
+        ]
       };
 
       try {
@@ -2730,17 +2893,37 @@
       const amapiBtn = document.getElementById('qrModeAmapiBtn');
       const desc = document.getElementById('qrModeDesc');
       const urlWrap = document.getElementById('qrBaseUrlWrapper');
+      const liveAmapiBtn = document.getElementById('btnGenerateLiveAmapiQr');
+      const stepsList = document.getElementById('qrStepsList');
 
       if (mode === 'web') {
         webBtn.className = 'flex-1 py-2 text-xs font-extrabold rounded-lg bg-navy-950 text-gold-400 shadow-sm transition';
         amapiBtn.className = 'flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-navy-950 transition';
         if (desc) desc.textContent = 'Scan with any employee smartphone camera to open the DKB Anchor self-enrollment & live guard agent page.';
         if (urlWrap) urlWrap.classList.remove('hidden');
+        if (liveAmapiBtn) liveAmapiBtn.classList.add('hidden');
+        if (stepsList) {
+          stepsList.innerHTML = `
+            <li>Open the camera app on the employee's smartphone and point it at the QR code above.</li>
+            <li>Tap the <strong>DKB Anchor Enrollment</strong> link that appears on screen.</li>
+            <li>Confirm employee name, role, and device details, then tap <strong>Complete Enrollment</strong>.</li>
+            <li>The handset appears in your fleet immediately and receives live Lock, Alert, and Alarm commands.</li>
+          `;
+        }
       } else {
         amapiBtn.className = 'flex-1 py-2 text-xs font-extrabold rounded-lg bg-navy-950 text-gold-400 shadow-sm transition';
         webBtn.className = 'flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-navy-950 transition';
-        if (desc) desc.textContent = 'Tap the Android Welcome screen 6 times on a factory-reset device to scan this Android Enterprise Zero-Touch JSON.';
+        if (desc) desc.textContent = 'Click "Generate Live Google AMAPI QR" (requires deployed Cloud Function), then tap a factory-reset Android Welcome screen 6 times to scan.';
         if (urlWrap) urlWrap.classList.add('hidden');
+        if (liveAmapiBtn) liveAmapiBtn.classList.remove('hidden');
+        if (stepsList) {
+          stepsList.innerHTML = `
+            <li>Factory reset the company Android phone (or unbox a new device) to the <strong>Welcome</strong> screen.</li>
+            <li>Tap the Welcome screen <strong>6 times</strong> in the same spot to launch the Android QR reader.</li>
+            <li>Click <strong>⚡ Generate Live Google AMAPI QR</strong> above to request a live token from Google.</li>
+            <li>Scan the QR code to bind the handset to <strong>DKB Anchor</strong> with OS-level app & factory-reset locks.</li>
+          `;
+        }
       }
       renderEnrollQrCode();
     }
@@ -2761,7 +2944,12 @@
     function renderEnrollQrCode() {
       const container = document.getElementById('qrCodeCanvas');
       const display = document.getElementById('enrollTokenDisplay');
-      if (display) display.textContent = state.activeEnrollToken;
+      const isLiveAmapi = state.qrMode === 'amapi' && !!state.amapiLiveQrPayload;
+      if (display) {
+        display.textContent = isLiveAmapi && state.amapiLiveTokenValue
+          ? state.amapiLiveTokenValue.slice(0, 12) + '…'
+          : state.activeEnrollToken;
+      }
       if (!container) return;
 
       container.innerHTML = '';
@@ -2770,14 +2958,14 @@
 
       const qrData = state.qrMode === 'web'
         ? buildEnrollUrl()
-        : JSON.stringify({
+        : (state.amapiLiveQrPayload || JSON.stringify({
             'android.app.extra.PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME': 'com.google.android.apps.work.clouddpc/.receivers.CloudDeviceAdminReceiver',
             'android.app.extra.PROVISIONING_ADMIN_EXTRAS_BUNDLE': {
               'com.google.android.apps.work.clouddpc.EXTRA_ENROLLMENT_TOKEN': state.activeEnrollToken,
               'dkb_site': site,
               'dkb_policy': policyId
             }
-          });
+          }));
 
       try {
         if (typeof QRCode !== 'undefined') {
@@ -2797,9 +2985,68 @@
       }
     }
 
+    async function generateLiveAmapiQr() {
+      const btn = document.getElementById('btnGenerateLiveAmapiQr');
+      const statusEl = document.getElementById('qrTokenCloudStatus');
+      const policyId = document.getElementById('qrPolicySelect')?.value || (state.policies[0]?.id || 'pol-guard-kiosk');
+
+      if (!state.currentUser) {
+        showToast('Sign in as a DKB Anchor Admin first to call Google AMAPI.', 'warning');
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ Contacting Google AMAPI...';
+      }
+      if (statusEl) {
+        statusEl.className = 'mt-2.5 text-[11px] font-semibold px-3 py-1.5 rounded-lg border bg-slate-100 text-slate-600 border-slate-200';
+        statusEl.textContent = 'Calling Cloud Function createAmapiEnrollmentToken...';
+      }
+
+      try {
+        const createToken = httpsCallable(functions, 'createAmapiEnrollmentToken');
+        const result = await createToken({ policyId });
+        const data = result.data || {};
+        if (!data.qrCodePayload) {
+          throw new Error('Cloud Function returned an empty QR payload.');
+        }
+
+        state.amapiLiveQrPayload = data.qrCodePayload;
+        state.amapiLiveTokenValue = data.tokenValue || state.activeEnrollToken;
+        renderEnrollQrCode();
+
+        const expText = data.expirationTimestamp
+          ? ` (expires ${new Date(data.expirationTimestamp).toLocaleTimeString()})`
+          : '';
+        if (statusEl) {
+          statusEl.className = 'mt-2.5 text-[11px] font-semibold px-3 py-1.5 rounded-lg border bg-emerald-50 text-emerald-800 border-emerald-200';
+          statusEl.textContent = `✓ Live Google AMAPI Zero-Touch QR ready for 6-tap Android scan${expText}`;
+        }
+        await appendAuditLog('Enrollment', `AMAPI Policy (${policyId})`, 'Generated live Google Android Enterprise Zero-Touch enrollment QR.');
+        showToast('Live Google AMAPI QR code generated!', 'success');
+      } catch (err) {
+        console.error('createAmapiEnrollmentToken error:', err);
+        state.amapiLiveQrPayload = null;
+        state.amapiLiveTokenValue = null;
+        if (statusEl) {
+          statusEl.className = 'mt-2.5 text-[11px] font-semibold px-3 py-1.5 rounded-lg border bg-rose-50 text-rose-700 border-rose-200';
+          statusEl.textContent = `✕ AMAPI Cloud Function unavailable (${err.code || err.message}). Deploy amapi_bridge.js via "firebase deploy --only functions" first.`;
+        }
+        showToast('Deploy amapi_bridge.js to Firebase Functions to enable live Google AMAPI QR codes.', 'warning');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '⚡ Generate Live Google AMAPI QR';
+        }
+      }
+    }
+
     async function regenerateToken() {
       state.activeEnrollToken = generateTokenString();
       state.qrTokenSynced = false;
+      state.amapiLiveQrPayload = null;
+      state.amapiLiveTokenValue = null;
       renderEnrollQrCode();
 
       const statusEl = document.getElementById('qrTokenCloudStatus');
@@ -3057,8 +3304,10 @@
 
     function startLiveGuardAgent(deviceId, initialDevice, isCloud) {
       state.activeAgentDeviceId = deviceId;
+      state.activeAgentDevice = initialDevice;
       document.getElementById('mobileEnrollFormCard').classList.add('hidden');
       document.getElementById('mobileAgentActiveCard').classList.remove('hidden');
+      syncAgentPolicy(initialDevice.policyId, isCloud);
       updateAgentUI(initialDevice, isCloud);
 
       if (agentUnsubscriber) {
@@ -3074,8 +3323,28 @@
             return;
           }
           const dev = { id: snap.id, ...snap.data() };
+          state.activeAgentDevice = dev;
+          syncAgentPolicy(dev.policyId, true);
           updateAgentUI(dev, true);
         }, err => console.warn('Guard agent listener error:', err.message));
+      }
+    }
+
+    async function syncAgentPolicy(policyId, isCloud) {
+      if (!policyId) return;
+      if (isCloud) {
+        try {
+          const pSnap = await getDoc(doc(db, 'mdm_policies', policyId));
+          if (pSnap.exists()) {
+            const pData = { id: pSnap.id, ...pSnap.data() };
+            const idx = state.policies.findIndex(p => p.id === pData.id);
+            if (idx >= 0) state.policies[idx] = pData;
+            else state.policies.push(pData);
+            if (state.activeAgentDevice) updateAgentUI(state.activeAgentDevice, true);
+          }
+        } catch (e) {
+          console.warn('Could not sync agent policy:', e.message);
+        }
       }
     }
 
@@ -3086,6 +3355,25 @@
       document.getElementById('agentStatusVal').textContent = dev.status || 'Online';
       document.getElementById('agentBatteryVal').textContent = `${dev.battery ?? 90}%`;
       document.getElementById('agentPolicyVal').textContent = getPolicyName(dev.policyId);
+
+      // App Download Protection indicator
+      const pol = state.policies.find(p => p.id === dev.policyId);
+      const restricted = !!(pol && pol.restrictions && (pol.restrictions.blockPlayStore || pol.restrictions.blockUnknownSources));
+      const allowedApps = (pol && Array.isArray(pol.allowedApps)) ? pol.allowedApps : [];
+      const guardBadge = document.getElementById('agentAppGuardBadge');
+      const guardDesc = document.getElementById('agentAppGuardDesc');
+      if (guardBadge && guardDesc) {
+        if (restricted) {
+          guardBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          guardBadge.textContent = 'Blocked (Whitelist Only)';
+          const names = allowedApps.map(a => a.name).join(', ') || 'None';
+          guardDesc.textContent = `Unauthorized Play Store & APK downloads blocked. Approved: ${names}.`;
+        } else {
+          guardBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+          guardBadge.textContent = 'Unrestricted';
+          guardDesc.textContent = 'Standard Play Store downloads permitted under current policy.';
+        }
+      }
 
       const syncEl = document.getElementById('agentSyncStatus');
       if (syncEl) {
@@ -3110,6 +3398,42 @@
       if (dev.lastAlarmId && dev.lastAlarmId !== state.lastAgentAlarmId) {
         state.lastAgentAlarmId = dev.lastAlarmId;
         triggerAgentAlarmSound();
+      }
+    }
+
+    async function testAgentAppDownload() {
+      const input = document.getElementById('agentTestAppInput');
+      const resultEl = document.getElementById('agentAppTestResult');
+      const queryApp = (input?.value || '').trim();
+      const dev = state.activeAgentDevice;
+      if (!queryApp || !dev || !resultEl) {
+        showToast('Enter an app name or package ID to test.', 'warning');
+        return;
+      }
+
+      const pol = state.policies.find(p => p.id === dev.policyId);
+      const restricted = !!(pol && pol.restrictions && (pol.restrictions.blockPlayStore || pol.restrictions.blockUnknownSources));
+      const allowedApps = (pol && Array.isArray(pol.allowedApps)) ? pol.allowedApps : [];
+      const qLower = queryApp.toLowerCase();
+      const isApproved = allowedApps.some(a =>
+        a.name.toLowerCase().includes(qLower) || a.packageName.toLowerCase() === qLower
+      );
+
+      resultEl.classList.remove('hidden');
+      if (restricted && !isApproved) {
+        resultEl.className = 'text-[11px] font-semibold rounded-lg p-2.5 border bg-rose-50 text-rose-800 border-rose-200';
+        resultEl.textContent = `🚫 BLOCKED: "${queryApp}" is not on the DKB Anchor approved whitelist. Incident logged to Command Center.`;
+        await appendAuditLog(
+          'Alert',
+          `${dev.employeeName} (${dev.id})`,
+          `Blocked unauthorized app download attempt: "${queryApp}" (Policy: ${getPolicyName(dev.policyId)}).`,
+          state.activeAgentToken ? { enrollToken: state.activeAgentToken } : {}
+        );
+        showToast(`Blocked unauthorized install: ${queryApp}`, 'error');
+      } else {
+        resultEl.className = 'text-[11px] font-semibold rounded-lg p-2.5 border bg-emerald-50 text-emerald-800 border-emerald-200';
+        resultEl.textContent = `✓ ALLOWED: "${queryApp}" is authorized for installation under ${getPolicyName(dev.policyId)}.`;
+        showToast(`App "${queryApp}" permitted by policy.`, 'success');
       }
     }
 
@@ -3195,6 +3519,7 @@
       renderEnrollQrCode,
       copyEnrollToken,
       regenerateToken,
+      generateLiveAmapiQr,
       copyEnrollUrl,
       openMobileEnrollPreview,
       onSelectDbEmployee,
@@ -3223,6 +3548,8 @@
       handleCreatePolicy,
       selectPolicy,
       togglePolicyRestriction,
+      addApprovedApp,
+      removeApprovedApp,
       assignCurrentPolicyToDevice,
       copyPolicyJson,
       selectMapPin,
@@ -3236,7 +3563,8 @@
       enterLocalDemoMode,
       handleMobileSelfEnroll,
       exitMobileAgentMode,
-      sendAgentHeartbeat
+      sendAgentHeartbeat,
+      testAgentAppDownload
     });
 
     // Boot Application
