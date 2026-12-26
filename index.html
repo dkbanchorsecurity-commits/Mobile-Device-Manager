@@ -286,6 +286,38 @@
           <!-- KPI Cards -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4" id="kpiGrid"></div>
 
+          <!-- Fleet-Wide Full Control Command Bar -->
+          <div class="bg-navy-950 text-white rounded-2xl p-4 sm:p-5 border border-navy-800 shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-gold-500/15 border border-gold-500/40 flex items-center justify-center text-gold-400 shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/>
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-gold-400">Fleet-Wide Full Control</h3>
+                <p class="text-[11px] text-slate-300 mt-0.5">Execute instant OS-level commands or broadcast urgent alerts across all enrolled devices.</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="syncGoogleAmapiDevices()" class="text-[11px] font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl transition shadow-xs">
+                🔄 Sync Google OS Devices
+              </button>
+              <button onclick="openFleetActionModal('KIOSK_ALL')" class="text-[11px] font-bold bg-navy-900 hover:bg-navy-800 text-gold-400 border border-gold-500/40 px-3.5 py-2 rounded-xl transition">
+                🛡️ Kiosk All
+              </button>
+              <button onclick="openFleetActionModal('LOCK_ALL')" class="text-[11px] font-bold bg-rose-600/20 hover:bg-rose-600/35 text-rose-300 border border-rose-500/40 px-3.5 py-2 rounded-xl transition">
+                🔐 Lock All
+              </button>
+              <button onclick="openFleetActionModal('UNLOCK_ALL')" class="text-[11px] font-bold bg-navy-900 hover:bg-navy-800 text-emerald-300 border border-emerald-500/30 px-3.5 py-2 rounded-xl transition">
+                🔓 Unlock All
+              </button>
+              <button onclick="openFleetActionModal('BROADCAST')" class="text-[11px] font-bold bg-gold-500 hover:bg-gold-400 text-navy-950 px-3.5 py-2 rounded-xl transition">
+                📢 Broadcast Alert
+              </button>
+            </div>
+          </div>
+
           <!-- Fleet Table & Search/Filter Toolbar -->
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
             <div class="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -901,6 +933,38 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- FLEET-WIDE FULL CONTROL & BROADCAST MODAL                             -->
+  <!-- ===================================================================== -->
+  <div id="fleetActionModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-navy-950/75 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+      <div class="bg-navy-950 text-white px-6 py-4 flex items-center justify-between border-b border-navy-800">
+        <div>
+          <h3 id="fleetActionTitle" class="font-extrabold text-base">Fleet Command</h3>
+          <p class="text-xs text-gold-400">Applies to all enrolled DKB Anchor handsets</p>
+        </div>
+        <button type="button" onclick="closeFleetActionModal()" class="text-slate-400 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <form onsubmit="executeFleetAction(event)" class="p-6 space-y-4">
+        <p id="fleetActionDesc" class="text-xs text-slate-600 leading-relaxed"></p>
+        <div id="fleetBroadcastField" class="hidden space-y-1.5">
+          <label class="block text-xs font-bold text-slate-700">Urgent Dispatch Message (All Devices)</label>
+          <textarea id="fleetBroadcastInput" rows="3" placeholder="e.g., Code Yellow: All East Legon & Osu guards check in immediately." class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-navy-900/20"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeFleetActionModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+          <button id="fleetActionConfirmBtn" type="submit" class="px-5 py-2.5 text-xs font-extrabold bg-navy-950 hover:bg-navy-900 text-gold-400 rounded-xl transition shadow-sm">
+            Execute Fleet Command
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- FIREBASE AUTHENTICATION GATE OVERLAY MODAL                            -->
   <!-- ===================================================================== -->
   <div id="authGateModal" class="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-navy-950/95 backdrop-blur-md">
@@ -1038,15 +1102,16 @@
 
       <!-- Live Managed Guard Agent Screen (Step 2 - After Enrollment) -->
       <div id="mobileAgentActiveCard" class="hidden bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-gold-500/40 relative">
-        <!-- Remote Lock Screen Overlay -->
+        <!-- Remote Lock / Lost Mode Screen Overlay -->
         <div id="agentLockScreen" class="hidden absolute inset-0 z-20 bg-navy-950/98 text-white flex flex-col items-center justify-center p-8 text-center">
           <div class="w-16 h-16 rounded-2xl bg-rose-500/20 border border-rose-500 flex items-center justify-center text-rose-400 mb-4">
             <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
             </svg>
           </div>
-          <h3 class="text-xl font-extrabold text-gold-400">DEVICE LOCKED</h3>
-          <p class="text-xs text-slate-300 mt-2">This handset has been remotely locked by DKB Anchor Security Command Center. Contact Operations to unlock.</p>
+          <h3 id="agentLockTitle" class="text-xl font-extrabold text-gold-400">DEVICE LOCKED</h3>
+          <p id="agentLockMessage" class="text-xs text-slate-300 mt-2">This handset has been remotely locked by DKB Anchor Security Command Center. Contact Operations to unlock.</p>
+          <p id="agentLostPhoneBadge" class="hidden mt-4 text-xs font-extrabold bg-rose-600 text-white px-4 py-2 rounded-xl">HQ Return Line: +233 30 000 0000</p>
         </div>
 
         <div class="bg-navy-950 px-6 py-5 text-white border-b border-navy-800 flex items-center justify-between">
@@ -1206,8 +1271,11 @@
       { key: 'blockUnknownSources', label: 'Block APK Sideloading (Unknown Sources)', desc: 'Prevent installing apps from browsers, WhatsApp, or USB.' },
       { key: 'disableFactoryReset', label: 'Disable Factory Reset', desc: 'Block unauthorized wiping from device settings or recovery.' },
       { key: 'blockUninstallApps', label: 'Block App Uninstallation', desc: 'Prevent removal of DKB Anchor Guard Agent or work apps.' },
+      { key: 'disableStatusBar', label: 'Disable Status Bar & Quick Settings', desc: 'Prevent pulling down notifications, Wi-Fi/Airplane toggles, or settings.' },
+      { key: 'disableSafeBoot', label: 'Disable Android Safe Mode Boot', desc: 'Block booting into Safe Mode to bypass MDM restrictions.' },
       { key: 'disableUsbDebug', label: 'Disable USB Debugging & ADB', desc: 'Prevent computer-based tampering or unauthorized data transfer.' },
       { key: 'blockHotspot', label: 'Block Personal Hotspot / Tethering', desc: 'Conserve company mobile data solely for patrol reporting.' },
+      { key: 'disableBluetooth', label: 'Disable Bluetooth & File Sharing', desc: 'Block unauthorized Bluetooth pairing or data exfiltration.' },
       { key: 'disableScreenCapture', label: 'Disable Screenshots & Screen Recording', desc: 'Protect confidential client rosters and incident reports.' },
       { key: 'disableCamera', label: 'Disable Device Camera', desc: 'Restrict camera usage in high-privacy client zones.' }
     ];
@@ -1499,6 +1567,7 @@
       selectedMapDeviceId: null,
       pendingWipeDeviceId: null,
       pendingDeleteDeviceId: null,
+      pendingFleetAction: null,
       breachSimulated: false,
       enrollToken: '',
       enrollQrMode: 'web',
@@ -2396,9 +2465,25 @@
       const r = pol?.restrictions || {};
       const allowedCount = Array.isArray(pol?.allowedApps) ? pol.allowedApps.length : 0;
       const appRestricted = !!(r.blockPlayStore || r.blockUnknownSources);
+      const isAmapiLinked = !!dev.amapiDeviceName;
 
       if (contentEl) {
         contentEl.innerHTML = `
+          <!-- OS Control Level Banner -->
+          <div class="rounded-2xl p-3.5 border flex items-center justify-between gap-2 ${isAmapiLinked ? 'bg-navy-950 text-white border-gold-500/50' : 'bg-slate-50 text-slate-700 border-slate-200'}">
+            <div>
+              <p class="text-[11px] font-extrabold ${isAmapiLinked ? 'text-gold-400' : 'text-navy-950'}">
+                ${isAmapiLinked ? '⚡ Google Android Enterprise (Full OS Control)' : '📱 Web Guard Agent Mode'}
+              </p>
+              <p class="text-[10px] ${isAmapiLinked ? 'text-slate-300' : 'text-slate-500'} mt-0.5">
+                ${isAmapiLinked ? escapeHtml(dev.amapiDeviceName) : 'Enroll via 6-tap Zero-Touch QR or Sync Google OS Devices for hardware-level lock.'}
+              </p>
+            </div>
+            <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full shrink-0 ${isAmapiLinked ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-amber-100 text-amber-800'}">
+              ${isAmapiLinked ? 'OS Linked' : 'Web Only'}
+            </span>
+          </div>
+
           <!-- Telemetry Grid -->
           <div class="grid grid-cols-2 gap-3 text-xs">
             <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
@@ -2444,13 +2529,19 @@
 
           <!-- Remote Commands -->
           <div class="space-y-2.5">
-            <h4 class="text-xs font-extrabold uppercase tracking-wider text-navy-950">Remote Security Actions</h4>
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-navy-950">Full Device Remote Control</h4>
             <div class="grid grid-cols-2 gap-2.5">
               <button onclick="toggleKioskFromDrawer('${escapeHtml(dev.id)}')" class="p-3 rounded-xl text-xs font-bold border transition ${dev.kioskActive ? 'bg-gold-500 text-navy-950 border-gold-600' : 'bg-slate-50 hover:bg-slate-100 text-navy-950 border-slate-200'}">
                 ${dev.kioskActive ? '🔓 Exit Kiosk Mode' : '🔒 Enforce Kiosk'}
               </button>
               <button onclick="sendDeviceCommand('${escapeHtml(dev.id)}', '${dev.locked ? 'UNLOCK' : 'LOCK'}')" class="p-3 rounded-xl text-xs font-bold border transition ${dev.locked ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-navy-950 hover:bg-navy-900 text-gold-400 border-navy-800'}">
                 ${dev.locked ? '🔓 Unlock Handset' : '🔐 Remote Lock'}
+              </button>
+              <button onclick="sendDeviceCommand('${escapeHtml(dev.id)}', '${dev.lostMode ? 'STOP_LOST_MODE' : 'START_LOST_MODE'}')" class="p-3 rounded-xl text-xs font-bold border transition ${dev.lostMode ? 'bg-rose-600 text-white border-rose-700' : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300'}">
+                ${dev.lostMode ? '✓ Exit Lost Mode' : '🚨 Activate Lost Mode'}
+              </button>
+              <button onclick="sendDeviceCommand('${escapeHtml(dev.id)}', 'REBOOT')" class="p-3 rounded-xl text-xs font-bold bg-slate-50 hover:bg-slate-100 text-navy-950 border border-slate-200 transition">
+                🔄 Remote Reboot
               </button>
               <button onclick="sendDeviceCommand('${escapeHtml(dev.id)}', 'RING')" class="p-3 rounded-xl text-xs font-bold bg-slate-50 hover:bg-slate-100 text-navy-950 border border-slate-200 transition ${dev.ringing ? 'alarm-active border-gold-500' : ''}">
                 🔊 Ring / Locate Alarm
@@ -2461,19 +2552,28 @@
             </div>
           </div>
 
-          <!-- Send Dispatch Message -->
-          <form onsubmit="sendDispatchAlert(event, '${escapeHtml(dev.id)}')" class="space-y-2 pt-2 border-t border-slate-100">
-            <label class="block text-xs font-bold text-slate-700">Push Urgent Dispatch Alert to Handset</label>
+          <!-- Reset Device Lock-Screen PIN -->
+          <form onsubmit="resetDevicePinFromDrawer(event, '${escapeHtml(dev.id)}')" class="space-y-2 pt-2 border-t border-slate-100">
+            <label class="block text-xs font-bold text-slate-700">Remote Reset Device PIN / Password</label>
             <div class="flex gap-2">
-              <input id="drawerDispatchInput" type="text" required placeholder="e.g., Check Main Gate CCTV immediately" value="${escapeHtml(dev.dispatchAlert || '')}" class="flex-1 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy-900/20" />
-              <button type="submit" class="bg-navy-950 hover:bg-navy-900 text-gold-400 text-xs font-bold px-3.5 py-2 rounded-xl transition shrink-0">Send</button>
+              <input id="drawerResetPinInput" type="text" required minlength="4" maxlength="12" placeholder="New PIN (e.g., 246810)" class="flex-1 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy-900/20" />
+              <button type="submit" class="bg-navy-950 hover:bg-navy-900 text-gold-400 text-xs font-bold px-3.5 py-2 rounded-xl transition shrink-0">🔑 Set PIN</button>
             </div>
           </form>
 
-          <!-- Remove Device -->
+          <!-- Send Dispatch Message -->
+          <form onsubmit="sendDispatchAlert(event, '${escapeHtml(dev.id)}')" class="space-y-2 pt-2 border-t border-slate-100">
+            <label class="block text-xs font-bold text-slate-700">Push Dispatch Alert to Guard Screen</label>
+            <div class="flex gap-2">
+              <input id="drawerDispatchInput" type="text" required placeholder="e.g., Report to East Legon Main Gate immediately" value="${escapeHtml(dev.dispatchAlert || '')}" class="flex-1 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy-900/20" />
+              <button type="submit" class="bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-extrabold px-3.5 py-2 rounded-xl transition shrink-0">Send</button>
+            </div>
+          </form>
+
+          <!-- Remove Device from Fleet -->
           <div class="pt-3 border-t border-slate-100">
-            <button onclick="openDeleteModal('${escapeHtml(dev.id)}')" class="w-full py-2.5 text-xs font-bold text-rose-600 hover:bg-rose-50 rounded-xl border border-rose-200 transition">
-              Delete Device Record from Fleet
+            <button onclick="openDeleteModal('${escapeHtml(dev.id)}')" class="w-full py-2.5 text-xs font-bold text-rose-600 hover:bg-rose-50 border border-rose-200 rounded-xl transition">
+              🗑️ Remove Device from Fleet
             </button>
           </div>
         `;
@@ -2528,7 +2628,7 @@
       }
     }
 
-    async function sendDeviceCommand(deviceId, type) {
+    async function sendDeviceCommand(deviceId, type, extraPayload = {}) {
       const dev = state.devices.find(d => d.id === deviceId);
       if (!dev) return;
 
@@ -2537,6 +2637,7 @@
           await addDoc(collection(db, 'mdm_commands'), {
             deviceId,
             type,
+            ...extraPayload,
             status: 'Queued',
             issuedBy: getActorName(),
             createdAt: serverTimestamp()
@@ -2551,9 +2652,25 @@
         await appendAuditLog('Command', `${deviceId} (${dev.employeeName})`, 'Issued Remote Lock command.');
         showToast(`Remote Lock sent to ${dev.employeeName}.`, 'warning');
       } else if (type === 'UNLOCK') {
-        await updateDeviceField(deviceId, { locked: false });
+        await updateDeviceField(deviceId, { locked: false, lostMode: false });
         await appendAuditLog('Command', `${deviceId} (${dev.employeeName})`, 'Unlocked handset remotely.');
         showToast(`Handset unlocked for ${dev.employeeName}.`, 'success');
+      } else if (type === 'REBOOT') {
+        await updateDeviceField(deviceId, { lastSeen: 'Rebooting...' });
+        await appendAuditLog('Command', `${deviceId} (${dev.employeeName})`, 'Issued Remote OS Reboot command.');
+        showToast(`Remote Reboot sent to ${dev.employeeName}.`, 'info');
+      } else if (type === 'START_LOST_MODE') {
+        await updateDeviceField(deviceId, { locked: true, lostMode: true });
+        await appendAuditLog('Alert', `${deviceId} (${dev.employeeName})`, 'Activated Android Enterprise Lost Mode.');
+        showToast(`Lost Mode activated on ${deviceId}!`, 'error');
+      } else if (type === 'STOP_LOST_MODE') {
+        await updateDeviceField(deviceId, { locked: false, lostMode: false });
+        await appendAuditLog('Command', `${deviceId} (${dev.employeeName})`, 'Disabled Lost Mode.');
+        showToast(`Lost Mode disabled on ${deviceId}.`, 'success');
+      } else if (type === 'RESET_PASSWORD') {
+        await updateDeviceField(deviceId, { locked: true });
+        await appendAuditLog('Command', `${deviceId} (${dev.employeeName})`, 'Remotely reset device lock-screen PIN.');
+        showToast(`New lock-screen PIN pushed to ${deviceId}.`, 'success');
       } else if (type === 'RING') {
         await updateDeviceField(deviceId, { ringing: true });
         await appendAuditLog('Command', `${deviceId} (${dev.employeeName})`, 'Triggered Locate / Ring Alarm.');
@@ -2561,6 +2678,127 @@
         setTimeout(() => updateDeviceField(deviceId, { ringing: false }), 5000);
       }
       renderDeviceDrawer();
+    }
+
+    async function resetDevicePinFromDrawer(e, deviceId) {
+      e.preventDefault();
+      const input = document.getElementById('drawerResetPinInput');
+      const newPassword = (input?.value || '').trim();
+      if (!newPassword) return;
+      await sendDeviceCommand(deviceId, 'RESET_PASSWORD', { newPassword });
+      if (input) input.value = '';
+    }
+
+    async function syncGoogleAmapiDevices() {
+      if (!state.isFirestoreLive) {
+        showToast('Sign in as Admin first to sync Google Android Enterprise devices.', 'warning');
+        return;
+      }
+      showToast('Syncing enrolled Android Enterprise devices from Google...', 'info');
+      try {
+        const syncFn = httpsCallable(functions, 'syncAmapiDevices');
+        const res = await syncFn({});
+        const { syncedCount } = res.data || {};
+        await appendAuditLog('System', 'Google AMAPI Sync', `Synced ${syncedCount || 0} Android Enterprise handset(s) into fleet.`);
+        showToast(`Synced ${syncedCount || 0} Google Android Enterprise device(s)!`, 'success');
+      } catch (err) {
+        showToast(`AMAPI Sync unavailable (${err.code || 'internal'}). Deploy updated amapi_bridge.js first.`, 'warning');
+      }
+    }
+
+    function openFleetActionModal(actionType) {
+      state.pendingFleetAction = actionType;
+      const modal = document.getElementById('fleetActionModal');
+      const titleEl = document.getElementById('fleetActionTitle');
+      const descEl = document.getElementById('fleetActionDesc');
+      const fieldEl = document.getElementById('fleetBroadcastField');
+      const btnEl = document.getElementById('fleetActionConfirmBtn');
+      const count = state.devices.length;
+
+      const meta = {
+        LOCK_ALL: [
+          '🔐 Emergency Lock All Devices',
+          `This will immediately issue a Remote Lock command to all ${count} enrolled DKB Anchor devices.`,
+          false,
+          'Lock All Devices'
+        ],
+        UNLOCK_ALL: [
+          '🔓 Unlock All Devices',
+          `This will unlock and exit Lost Mode across all ${count} enrolled devices.`,
+          false,
+          'Unlock All Devices'
+        ],
+        KIOSK_ALL: [
+          '🛡️ Enforce Kiosk Mode Fleet-Wide',
+          `This will lock all ${count} enrolled devices into Field Guard Kiosk mode and block unauthorized app downloads.`,
+          false,
+          'Enforce Kiosk All'
+        ],
+        BROADCAST: [
+          '📢 Broadcast Urgent Dispatch Alert',
+          `Send a high-priority dispatch banner immediately to all ${count} enrolled guard handsets.`,
+          true,
+          'Send to All Devices'
+        ]
+      };
+
+      const [t, d, showInput, btnLabel] = meta[actionType] || meta.LOCK_ALL;
+      if (titleEl) titleEl.textContent = t;
+      if (descEl) descEl.textContent = d;
+      if (fieldEl) fieldEl.classList.toggle('hidden', !showInput);
+      if (btnEl) btnEl.textContent = btnLabel;
+      if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    }
+
+    function closeFleetActionModal() {
+      state.pendingFleetAction = null;
+      const modal = document.getElementById('fleetActionModal');
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+    }
+
+    async function executeFleetAction(e) {
+      e.preventDefault();
+      const action = state.pendingFleetAction;
+      if (!action) return;
+
+      const broadcastMsg = (document.getElementById('fleetBroadcastInput')?.value || '').trim();
+      if (action === 'BROADCAST' && !broadcastMsg) {
+        showToast('Enter a dispatch message to broadcast.', 'warning');
+        return;
+      }
+
+      closeFleetActionModal();
+      const devicesSnapshot = [...state.devices];
+
+      for (const dev of devicesSnapshot) {
+        if (action === 'LOCK_ALL') {
+          await updateDeviceField(dev.id, { locked: true });
+          if (state.isFirestoreLive) {
+            addDoc(collection(db, 'mdm_commands'), {
+              deviceId: dev.id,
+              type: 'LOCK',
+              status: 'Queued',
+              issuedBy: getActorName(),
+              createdAt: serverTimestamp()
+            }).catch(() => {});
+          }
+        } else if (action === 'UNLOCK_ALL') {
+          await updateDeviceField(dev.id, { locked: false, lostMode: false });
+        } else if (action === 'KIOSK_ALL') {
+          await updateDeviceField(dev.id, { kioskActive: true, status: 'Kiosk Mode' });
+        } else if (action === 'BROADCAST') {
+          await updateDeviceField(dev.id, { dispatchAlert: broadcastMsg });
+        }
+      }
+
+      const logDetails = {
+        LOCK_ALL: `Issued Fleet-Wide Emergency Lock to ${devicesSnapshot.length} devices.`,
+        UNLOCK_ALL: `Unlocked all ${devicesSnapshot.length} devices fleet-wide.`,
+        KIOSK_ALL: `Enforced Kiosk Mode across all ${devicesSnapshot.length} devices.`,
+        BROADCAST: `Broadcast dispatch alert to ${devicesSnapshot.length} devices: "${broadcastMsg}"`
+      };
+      await appendAuditLog('Command', `All Fleet (${devicesSnapshot.length})`, logDetails[action]);
+      showToast(logDetails[action], action === 'LOCK_ALL' ? 'warning' : 'success');
     }
 
     async function sendDispatchAlert(e, deviceId) {
@@ -2673,6 +2911,9 @@
         tetheringConfigDisabled: !!r.blockHotspot,
         screenCaptureDisabled: !!r.disableScreenCapture,
         uninstallAppsDisabled: !!r.blockUninstallApps,
+        statusBarDisabled: !!r.disableStatusBar,
+        safeBootDisabled: r.disableSafeBoot !== false,
+        bluetoothDisabled: !!r.disableBluetooth,
         installAppsDisabled: !!r.blockPlayStore && allowedApps.length === 0,
         playStoreMode: r.blockPlayStore ? 'WHITELIST' : 'BLACKLIST',
         advancedSecurityOverrides: {
@@ -2684,7 +2925,8 @@
           defaultPermissionPolicy: 'GRANT'
         })),
         kioskCustomLauncherEnabled: !!policy.kioskDefault,
-        locationMode: 'HIGH_ACCURACY'
+        locationMode: 'HIGH_ACCURACY',
+        systemUpdate: { type: 'AUTOMATIC' }
       };
     }
 
@@ -3521,11 +3763,26 @@
     function renderMobileAgentCard(dev) {
       document.getElementById('agentHeaderName').textContent = dev.employeeName;
       document.getElementById('agentHeaderMeta').textContent = `${dev.id} • ${dev.site}`;
-      document.getElementById('agentStatusVal').textContent = dev.locked ? 'LOCKED' : dev.status;
+      document.getElementById('agentStatusVal').textContent = dev.lostMode ? 'LOST MODE' : dev.locked ? 'LOCKED' : dev.status;
       document.getElementById('agentBatteryVal').textContent = `${Number(dev.battery ?? 90)}%`;
       document.getElementById('agentPolicyVal').textContent = getPolicyName(dev.policyId);
       document.getElementById('agentKioskBadge')?.classList.toggle('hidden', !dev.kioskActive);
-      document.getElementById('agentLockScreen')?.classList.toggle('hidden', !dev.locked);
+
+      const lockOverlay = document.getElementById('agentLockScreen');
+      const lockTitle = document.getElementById('agentLockTitle');
+      const lockMsg = document.getElementById('agentLockMessage');
+      const lostPhone = document.getElementById('agentLostPhoneBadge');
+      const isLocked = !!(dev.locked || dev.lostMode);
+      lockOverlay?.classList.toggle('hidden', !isLocked);
+      if (dev.lostMode) {
+        if (lockTitle) lockTitle.textContent = '🚨 LOST MODE ACTIVE';
+        if (lockMsg) lockMsg.textContent = 'This handset is property of DKB Anchor Security Services Ltd and has been marked lost. Return immediately to East Legon HQ.';
+        lostPhone?.classList.remove('hidden');
+      } else {
+        if (lockTitle) lockTitle.textContent = 'DEVICE LOCKED';
+        if (lockMsg) lockMsg.textContent = 'This handset has been remotely locked by DKB Anchor Security Command Center. Contact Operations to unlock.';
+        lostPhone?.classList.add('hidden');
+      }
 
       const alertBanner = document.getElementById('agentAlertBanner');
       const alertText = document.getElementById('agentAlertText');
@@ -3682,6 +3939,11 @@
       openDeviceDrawer,
       closeDeviceDrawer,
       sendDeviceCommand,
+      resetDevicePinFromDrawer,
+      syncGoogleAmapiDevices,
+      openFleetActionModal,
+      closeFleetActionModal,
+      executeFleetAction,
       updateDevicePolicyFromDrawer,
       toggleKioskFromDrawer,
       sendDispatchAlert,
