@@ -1235,7 +1235,7 @@
     }
     const auth = getAuth(app);
     const db = getFirestore(app);
-    const functions = getFunctions(app);
+    const functions = getFunctions(app, "us-central1");
 
     const STORAGE_KEY = 'dkb_anchor_mdm_v3';
     const LOGO_STORAGE_KEY = 'dkb_anchor_custom_logo';
@@ -2702,7 +2702,8 @@
         await appendAuditLog('System', 'Google AMAPI Sync', `Synced ${syncedCount || 0} Android Enterprise handset(s) into fleet.`);
         showToast(`Synced ${syncedCount || 0} Google Android Enterprise device(s)!`, 'success');
       } catch (err) {
-        showToast(`AMAPI Sync unavailable (${err.code || 'internal'}). Deploy updated amapi_bridge.js first.`, 'warning');
+        const detail = err?.message || err?.code || 'internal';
+        showToast(`AMAPI Sync error (${err?.code || 'internal'}): ${detail}`, 'warning');
       }
     }
 
@@ -3546,11 +3547,13 @@
           showToast('Generated live Google AMAPI Zero-Touch QR code!', 'success');
         }
       } catch (err) {
+        const errCode = err?.code || 'functions/internal';
+        const errDetail = err?.message || 'Check Firebase Functions deployment and IAM permissions.';
         if (statusEl) {
           statusEl.className = 'mt-2.5 text-[11px] font-semibold px-3 py-1.5 rounded-lg border bg-rose-50 text-rose-700 border-rose-200';
-          statusEl.textContent = `AMAPI Cloud Function unavailable (${err.code || 'internal'}). Deploy amapi_bridge.js via "firebase deploy --only functions" first.`;
+          statusEl.textContent = `AMAPI Error (${errCode}): ${errDetail}`;
         }
-        showToast('Deploy amapi_bridge.js to Firebase Functions to enable live Google AMAPI QR.', 'warning');
+        showToast(`AMAPI Error (${errCode}): ${errDetail}`, 'error');
       }
     }
 
