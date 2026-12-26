@@ -1,0 +1,25 @@
+{
+  "name": "DKB Anchor MDM Command Center",
+  "short_name": "DKB Anchor",
+  "description": "Mobile Device Management & Guard Agent for DKB Anchor Security Services Ltd",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b1a4a",
+  "theme_color": "#0b1a4a",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
